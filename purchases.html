@@ -9,14 +9,31 @@
     <style>
       * { box-sizing: border-box; }
       body { margin: 0; background: #f5f6f3; color: #26332f; font: 16px system-ui, sans-serif; }
-      main { max-width: 720px; margin: auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+      main { max-width: 1200px; margin: auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
       h1 { margin: 4px 0 16px; font-size: 24px; }
+      .export-button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 10px 16px;
+        border-radius: 8px;
+        background: #315b45;
+        color: white;
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .export-button:hover { text-decoration: underline; }
       :focus-visible { outline: 3px solid #75a88a; outline-offset: 2px; }
-      #summary, .meta { color: #536359; font-size: 14px; }
-      ul { list-style: none; margin: 0; padding: 0; }
-      li { margin: 10px 0; padding: 14px; border: 1px solid #dce2dc; border-radius: 10px; background: white; overflow-wrap: anywhere; }
-      li strong, .meta { display: block; }
-      .meta { margin-top: 4px; }
+      #summary { color: #536359; font-size: 14px; }
+      .table-scroll { overflow-x: auto; border: 1px solid #dce2dc; border-radius: 10px; }
+      table { width: 100%; min-width: 1060px; border-collapse: collapse; background: white; font-size: 14px; }
+      th, td { padding: 12px; text-align: left; vertical-align: top; border-bottom: 1px solid #dce2dc; }
+      thead th { background: #1f4e79; color: white; white-space: nowrap; }
+      tbody tr:nth-child(even) { background: #f7faf6; }
+      tbody tr:last-child td { border-bottom: 0; }
+      td:nth-child(2) { font-weight: 600; }
+      td:nth-child(n+7) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     </style>
   </head>
   <body>
@@ -31,8 +48,148 @@
     </header>
     <main>
       <h1>登録商品一覧</h1>
-      <p id="summary">現在は画面確認用です。登録データの表示は停止しています。</p>
-      <ul id="purchases" aria-label="登録した仕入れ"></ul>
+      <a class="export-button" href="./purchase-samples.csv" download="仕入れリスト.csv">ファイル出力</a>
+      <p id="summary">テストデータ10件。銘柄・蔵名・価格は画面確認用です。スマホでは表を横にスクロールできます。</p>
+      <div class="table-scroll" role="region" aria-label="仕入れリスト" tabindex="0">
+        <table aria-label="仕入れリストのテストデータ">
+          <thead>
+            <tr>
+              <th scope="col">No</th>
+              <th scope="col">銘柄</th>
+              <th scope="col">生産県名</th>
+              <th scope="col">蔵名</th>
+              <th scope="col">お口</th>
+              <th scope="col">コメント</th>
+              <th scope="col">定価グラス</th>
+              <th scope="col">定価1合</th>
+              <th scope="col">市場価格グラス</th>
+              <th scope="col">うちで売れる予想額グラス</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>北風のしらべ 純米</td>
+              <td>秋田県</td>
+              <td>北霞醸造</td>
+              <td>辛口</td>
+              <td>米のうまみが広がり、後味はすっきり。</td>
+              <td>160 円</td>
+              <td>360 円</td>
+              <td>560 円</td>
+              <td>550 円</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>雪灯り 純米吟醸</td>
+              <td>新潟県</td>
+              <td>雪灯り酒造</td>
+              <td>中口</td>
+              <td>穏やかな香りと、なめらかな口当たり。</td>
+              <td>220 円</td>
+              <td>495 円</td>
+              <td>680 円</td>
+              <td>650 円</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>山あかり 特別純米</td>
+              <td>長野県</td>
+              <td>山あかり蔵</td>
+              <td>辛口</td>
+              <td>ほどよい酸味。塩焼きや焼き鳥に。</td>
+              <td>180 円</td>
+              <td>405 円</td>
+              <td>600 円</td>
+              <td>580 円</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>澄み空 純米大吟醸</td>
+              <td>山形県</td>
+              <td>澄み空醸造</td>
+              <td>甘口</td>
+              <td>洋梨を思わせる香りとやさしい甘み。</td>
+              <td>320 円</td>
+              <td>720 円</td>
+              <td>950 円</td>
+              <td>900 円</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>潮しずく 本醸造</td>
+              <td>宮城県</td>
+              <td>潮しずく酒造</td>
+              <td>辛口</td>
+              <td>軽快な口当たりで、刺身によく合います。</td>
+              <td>130 円</td>
+              <td>293 円</td>
+              <td>480 円</td>
+              <td>450 円</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>青葉の月 純米</td>
+              <td>福島県</td>
+              <td>青葉月醸造</td>
+              <td>中口</td>
+              <td>ふくらみのある味わい。ぬる燗にも。</td>
+              <td>170 円</td>
+              <td>383 円</td>
+              <td>570 円</td>
+              <td>550 円</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>白波の庭 純米吟醸</td>
+              <td>石川県</td>
+              <td>白波の庭酒造</td>
+              <td>中口</td>
+              <td>やわらかな香りと穏やかな酸味。</td>
+              <td>240 円</td>
+              <td>540 円</td>
+              <td>720 円</td>
+              <td>700 円</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td>夕凪の蔵 特別純米</td>
+              <td>広島県</td>
+              <td>夕凪醸造所</td>
+              <td>甘口</td>
+              <td>ほのかな甘みがあり、冷やして楽しめます。</td>
+              <td>200 円</td>
+              <td>450 円</td>
+              <td>640 円</td>
+              <td>620 円</td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td>森の余韻 山廃純米</td>
+              <td>福井県</td>
+              <td>森の余韻酒造</td>
+              <td>辛口</td>
+              <td>しっかりした酸とコク。煮込み料理に。</td>
+              <td>210 円</td>
+              <td>473 円</td>
+              <td>670 円</td>
+              <td>650 円</td>
+            </tr>
+            <tr>
+              <td>10</td>
+              <td>晴れ間 純米吟醸</td>
+              <td>高知県</td>
+              <td>晴れ間醸造</td>
+              <td>辛口</td>
+              <td>きれのよい後味で、食中酒に向いています。</td>
+              <td>230 円</td>
+              <td>518 円</td>
+              <td>700 円</td>
+              <td>680 円</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </main>
   </body>
 </html>
