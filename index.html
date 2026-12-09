@@ -1,7 +1,524 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#233f35"><title>日本酒仕入れ管理</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#26332f;font:16px system-ui,sans-serif}header{background:#233f35;color:white;padding:16px; font-weight:bold}main{max-width:850px;margin:auto;padding:16px 16px 120px}h1{font-size:24px;margin:8px 0}h2{font-size:17px;margin:0 0 16px}p{font-size:13px;color:#64736b;line-height:1.6}.panel{background:white;border:1px solid #dce2dc;border-radius:12px;padding:16px;margin:16px 0}.grid{display:grid;grid-template-columns:1fr;gap:16px}.wide{grid-column:1/-1}label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}input,select,textarea,button{font:inherit;min-height:48px;border:1px solid #bfcac2;border-radius:8px;padding:12px;max-width:100%}input,select,textarea{width:100%;background:white;color:inherit}button{background:white;color:#315b45;font-weight:600;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #75a88a;outline-offset:2px}.primary{background:#315b45;color:white;border-color:#315b45}.buttons{display:flex;gap:8px;flex-wrap:wrap}.buttons>*{flex:1}.upload{border:1px dashed #9bad9e;background:#f7faf6;border-radius:8px;padding:14px;text-align:center}.upload img{max-width:100%;max-height:180px;display:block;margin:auto}.notice{font-size:13px;line-height:1.6;background:#edf3ed;padding:12px;border-radius:8px;margin-top:12px;overflow-wrap:anywhere}.notice:empty{display:none}.price{background:#f0f5ef;padding:14px;border-radius:8px}.price output{display:block;font-size:24px;font-weight:bold;margin-top:6px}.footer{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #dce2dc;padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:2}.footer .buttons{max-width:818px;margin:auto}.footer .primary{flex:3}.tag{font-size:13px;color:#315b45}.record{padding:12px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere} @media(min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:24px}main{padding-top:24px}}@media(max-width:360px){main{padding-left:10px;padding-right:10px}.panel{padding:12px}}
-</style></head><body><header>日本酒仕入れ管理</header><main><h1>仕入れ登録</h1><p>レシートから情報を取得し、内容を確認して登録します。</p><form id="form"><section class="panel"><h2>01　レシート・納品書</h2><div class="upload"><div class="buttons"><button type="button" id="cameraBtn">カメラで撮影</button><button type="button" id="fileBtn">画像を選択</button></div><input hidden style="display:none" type="file" id="camera" accept="image/*" capture="environment"><input hidden style="display:none" type="file" id="file" accept="image/*"><p id="filename">画像未選択・手動入力も可能</p><img id="preview" alt="レシート画像" hidden style="display:none"></div><button type="button" id="ocr" style="width:100%;margin-top:12px">画像から読み取る</button><div class="notice" id="ocrnotice" role="status"></div></section>
-<section class="panel"><h2>02　仕入れ情報</h2><div class="grid"><div><label for="store">仕入れ店舗 *</label><select id="store"><option>酒ノ地図</option><option>異な味な</option></select></div><div><label for="date">仕入れ日 *</label><input id="date" type="date" required></div><div class="wide"><label for="name">銘柄 *</label><input id="name" required placeholder="例：獺祭 純米大吟醸45"></div><div><label for="volume">容量（ml） *</label><input id="volume" type="number" inputmode="numeric" min="1" value="1800" required></div><div><label for="qty">仕入れ本数 *</label><input id="qty" type="number" inputmode="numeric" min="1" value="1" required></div><div><label for="purchase">購入価格（1本・円）</label><input id="purchase" type="number" inputmode="numeric" min="0"></div><div><label for="retail">定価（1本・円）</label><input id="retail" type="number" inputmode="numeric" min="0"></div></div></section>
-<section class="panel"><h2>03　日本酒情報・採番</h2><div class="price"><span>日本酒 No</span><output id="no">未採番</output><span class="tag" id="status">未照合</span></div><div class="buttons" style="margin:12px 0"><button type="button" id="match">銘柄を照合</button><button type="button" id="lookup">情報を自動補完</button></div><div class="grid"><div><label for="pref">生産県名</label><input id="pref"></div><div><label for="brewery">蔵名</label><input id="brewery"></div><div class="wide"><label for="taste">お口（味のタイプ）</label><input id="taste" placeholder="例：辛口"></div><div class="wide"><label for="comment">お客様向けコメント</label><textarea id="comment" rows="3"></textarea></div></div><div class="notice" id="lookupnotice" role="status"></div></section>
-<section class="panel"><h2>04　参考価格</h2><div class="grid"><div class="price">定価グラス（80ml）<output id="glass">— 円</output></div><div class="price">定価1合（180ml）<output id="gou">— 円</output></div><div><label for="market">市場価格グラス（円）</label><input id="market" type="number" inputmode="numeric" min="0"></div><div><label for="estimate">うちで売れる予想額グラス（円）</label><input id="estimate" type="number" inputmode="numeric" min="0"></div></div><button type="button" id="research" style="width:100%;margin-top:12px">参考価格を調べる</button><div class="notice" id="researchnotice" role="status"></div><p>※ 実際の店舗販売価格ではありません。</p></section><div id="result" class="notice" role="status"></div><section class="panel" id="records" hidden><h2>今回の登録履歴</h2><div id="list"></div></section><p>画面確認用デモ：外部API・永続保存なし</p><div class="footer"><div class="buttons"><button type="button" id="clear">クリア</button><button class="primary" type="submit">仕入れ情報を登録する</button></div></div></form></main><script>
-const $=id=>document.getElementById(id);const masters=[{no:1,name:'獺祭 純米大吟醸45',pref:'山口県',brewery:'旭酒造'}];let url;function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')} $('date').value=today();function calc(){let r=$('retail').value,v=Number($('volume').value);for(const [id,ml] of [['glass',80],['gou',180]])$(id).textContent=r!==''&&v>0?Math.round(Number(r)/v*ml).toLocaleString('ja-JP')+' 円':'— 円'}$('retail').oninput=$('volume').oninput=calc;for(const id of ['camera','file']){$(id+'Btn').onclick=()=>$(id).click();$(id).onchange=()=>{const f=$(id).files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);$('preview').src=url;$('preview').style.display='block';$('filename').textContent=f.name}}$('ocr').onclick=()=>$('ocrnotice').textContent='OCRは未接続です。手動で入力してください。';function find(){return masters.find(m=>m.name===$('name').value.trim())}function next(){return Math.max(0,...masters.map(m=>m.no))+1}function match(fill){if(!$('name').value.trim()){$('lookupnotice').textContent='銘柄を入力してください。';return}const m=find();$('no').textContent=String(m?m.no:next()).padStart(4,'0');$('status').textContent=m?'登録済み・再入荷':'新規登録予定';if(m&&fill){$('pref').value=m.pref;$('brewery').value=m.brewery}return m}$('match').onclick=()=>match(false);$('lookup').onclick=()=>{const m=match(true);if($('name').value.trim())$('lookupnotice').textContent=m?'サンプルマスターから取得しました。':'外部情報取得APIは未接続です。'};$('name').oninput=()=>{$('no').textContent='未採番';$('status').textContent='未照合'};$('research').onclick=()=>$('researchnotice').textContent='価格検索・予想額算出は未接続です。手動入力できます。';$('clear').onclick=()=>{$('form').reset();$('date').value=today();$('preview').style.display='none';if(url)URL.revokeObjectURL(url);$('filename').textContent='画像未選択・手動入力も可能';$('name').oninput();calc();document.querySelectorAll('.notice').forEach(e=>e.textContent='')};$('form').onsubmit=e=>{e.preventDefault();const name=$('name').value.trim();if(!name)return;let m=find();if(!m){m={no:next(),name,pref:$('pref').value,brewery:$('brewery').value};masters.push(m)}$('no').textContent=String(m.no).padStart(4,'0');$('status').textContent='登録済み';$('result').textContent='No.'+m.no+' を仮登録しました。画面内のみの記録です。';$('records').hidden=false;const d=document.createElement('div');d.className='record';d.textContent='No.'+m.no+' '+name+' ／ '+$('store').value+' ／ '+$('date').value+' ／ '+$('qty').value+'本';$('list').prepend(d);$('result').scrollIntoView({block:'center',behavior:'smooth'})};</script></body></html>
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#233f35">
+    <title>日本酒仕入れ管理</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f6f3;
+        color: #26332f;
+        font: 16px system-ui,sans-serif;
+      }
+      header {
+        background: #233f35;
+        color: white;
+        padding: 16px;
+        font-weight: bold;
+      }
+      main {
+        max-width: 850px;
+        margin: auto;
+        padding: 16px 16px 120px;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 8px 0;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0 0 16px;
+      }
+      p {
+        font-size: 13px;
+        color: #64736b;
+        line-height: 1.6;
+      }
+      .panel {
+        background: white;
+        border: 1px solid #dce2dc;
+        border-radius: 12px;
+        padding: 16px;
+        margin: 16px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .wide {
+        grid-column: 1/-1;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      input,select,textarea,button {
+        font: inherit;
+        min-height: 48px;
+        border: 1px solid #bfcac2;
+        border-radius: 8px;
+        padding: 12px;
+        max-width: 100%;
+      }
+      input,select,textarea {
+        width: 100%;
+        background: white;
+        color: inherit;
+      }
+      button {
+        background: white;
+        color: #315b45;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button: focus-visible,input: focus-visible,select: focus-visible,textarea: focus-visible {
+        outline: 3px solid #75a88a;
+        outline-offset: 2px;
+      }
+      .primary {
+        background: #315b45;
+        color: white;
+        border-color: #315b45;
+      }
+      .buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .buttons>* {
+        flex: 1;
+      }
+      .upload {
+        border: 1px dashed #9bad9e;
+        background: #f7faf6;
+        border-radius: 8px;
+        padding: 14px;
+        text-align: center;
+      }
+      .upload img {
+        max-width: 100%;
+        max-height: 180px;
+        display: block;
+        margin: auto;
+      }
+      #cameraVideo {
+        display: block;
+        width: 100%;
+        max-height: 320px;
+        margin: 12px auto;
+        background: #26332f;
+        border-radius: 8px;
+      }
+      .notice {
+        font-size: 13px;
+        line-height: 1.6;
+        background: #edf3ed;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 12px;
+        overflow-wrap: anywhere;
+      }
+      .notice:empty {
+        display: none;
+      }
+      .price {
+        background: #f0f5ef;
+        padding: 14px;
+        border-radius: 8px;
+      }
+      .price output {
+        display: block;
+        font-size: 24px;
+        font-weight: bold;
+        margin-top: 6px;
+      }
+      .footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        border-top: 1px solid #dce2dc;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        z-index: 2;
+      }
+      .footer .buttons {
+        max-width: 818px;
+        margin: auto;
+      }
+      .footer .primary {
+        flex: 3;
+      }
+      .tag {
+        font-size: 13px;
+        color: #315b45;
+      }
+      .record {
+        padding: 12px 0;
+        border-bottom: 1px solid #ddd;
+        overflow-wrap: anywhere;
+      }
+      @media(min-width:640px) {
+        .grid {
+          grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+        .panel {
+          padding: 24px;
+        }
+        main {
+          padding-top: 24px;
+        }
+      }
+      @media(max-width:360px) {
+        main {
+          padding-left: 10px;
+          padding-right: 10px;
+        }
+        .panel {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>日本酒仕入れ管理</header>
+    <main>
+      <h1>仕入れ登録</h1>
+      <p>レシートから情報を取得し、内容を確認して登録します。</p>
+      <form id="form">
+        <section class="panel">
+          <h2>01　レシート・納品書</h2>
+          <div class="upload">
+            <div class="buttons">
+              <button type="button" id="fileBtn">画像を選択</button>
+            </div>
+            <input hidden style="display:none" type="file" id="camera" accept="image/*" capture="environment">
+            <input hidden style="display:none" type="file" id="file" accept="image/*">
+            <p id="filename">画像未選択・手動入力も可能</p>
+            <img id="preview" alt="レシート画像" style="display:none">
+            <div id="cameraPanel" hidden>
+              <video id="cameraVideo" autoplay muted playsinline aria-label="カメラ映像"></video>
+              <div class="buttons">
+                <button type="button" id="takePhoto" disabled>撮影する</button>
+                <button type="button" id="closeCamera">閉じる</button>
+              </div>
+            </div>
+            <div class="notice" id="cameraNotice" role="status"></div>
+          </div>
+          <button type="button" id="ocr" style="width:100%;margin-top:12px">カメラで撮影</button>
+          <div class="notice" id="ocrnotice" role="status"></div>
+        </section>
+        <section class="panel">
+          <h2>02　仕入れ情報</h2>
+          <div class="grid">
+            <div>
+              <label for="store">仕入れ店舗 *</label>
+              <select id="store">
+                <option>酒ノ地図</option>
+                <option>異な味な</option>
+              </select>
+            </div>
+            <div>
+              <label for="date">仕入れ日 *</label>
+              <input id="date" type="date" required>
+            </div>
+            <div class="wide">
+              <label for="name">銘柄 *</label>
+              <input id="name" required placeholder="例：獺祭 純米大吟醸45">
+            </div>
+            <div>
+              <label for="volume">容量（ml） *</label>
+              <input id="volume" type="number" inputmode="numeric" min="1" value="1800" required>
+            </div>
+            <div>
+              <label for="qty">仕入れ本数 *</label>
+              <input id="qty" type="number" inputmode="numeric" min="1" value="1" required>
+            </div>
+            <div>
+              <label for="purchase">購入価格（1本・円）</label>
+              <input id="purchase" type="number" inputmode="numeric" min="0">
+            </div>
+            <div>
+              <label for="retail">定価（1本・円）</label>
+              <input id="retail" type="number" inputmode="numeric" min="0">
+            </div>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>03　日本酒情報・採番</h2>
+          <div class="price">
+            <span>日本酒 No</span>
+            <output id="no">未採番</output>
+            <span class="tag" id="status">未照合</span>
+          </div>
+          <div class="buttons" style="margin:12px 0">
+            <button type="button" id="match">銘柄を照合</button>
+            <button type="button" id="lookup">情報を自動補完</button>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="pref">生産県名</label>
+              <input id="pref">
+            </div>
+            <div>
+              <label for="brewery">蔵名</label>
+              <input id="brewery">
+            </div>
+            <div class="wide">
+              <label for="taste">お口（味のタイプ）</label>
+              <input id="taste" placeholder="例：辛口">
+            </div>
+            <div class="wide">
+              <label for="comment">お客様向けコメント</label>
+              <textarea id="comment" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="notice" id="lookupnotice" role="status"></div>
+        </section>
+        <section class="panel">
+          <h2>04　参考価格</h2>
+          <div class="grid">
+            <div class="price">
+              定価グラス（80ml）
+              <output id="glass">— 円</output>
+            </div>
+            <div class="price">
+              定価1合（180ml）
+              <output id="gou">— 円</output>
+            </div>
+            <div>
+              <label for="market">市場価格グラス（円）</label>
+              <input id="market" type="number" inputmode="numeric" min="0">
+            </div>
+            <div>
+              <label for="estimate">うちで売れる予想額グラス（円）</label>
+              <input id="estimate" type="number" inputmode="numeric" min="0">
+            </div>
+          </div>
+          <button type="button" id="research" style="width:100%;margin-top:12px">参考価格を調べる</button>
+          <div class="notice" id="researchnotice" role="status"></div>
+          <p>※ 実際の店舗販売価格ではありません。</p>
+        </section>
+        <div id="result" class="notice" role="status"></div>
+        <section class="panel" id="records" hidden>
+          <h2>今回の登録履歴</h2>
+          <div id="list"></div>
+        </section>
+        <p>画面確認用デモ：外部API・永続保存なし</p>
+        <div class="footer">
+          <div class="buttons">
+            <button type="button" id="clear">クリア</button>
+            <button class="primary" type="submit">仕入れ情報を登録する</button>
+          </div>
+        </div>
+      </form>
+    </main>
+    <script>
+      const $ = id => document.getElementById(id);
+      const masters = [
+        { no: 1, name: '獺祭 純米大吟醸45', pref: '山口県', brewery: '旭酒造' }
+      ];
+      let url;
+      let cameraRequest = 0;
+      const cameraVideo = $('cameraVideo');
+      const cameraNotice = $('cameraNotice');
+      const takePhoto = $('takePhoto');
+
+      function today() {
+        const d = new Date();
+        return [
+          d.getFullYear(),
+          String(d.getMonth() + 1).padStart(2, '0'),
+          String(d.getDate()).padStart(2, '0')
+        ].join('-')
+      }
+      $('date').value = today();
+
+      function calc() {
+        let r = $('retail').value, v = Number($('volume').value);
+        for (const [id, ml] of [['glass', 80], ['gou', 180]])
+          $(id).textContent = r !== '' && v > 0
+            ? Math.round(Number(r) / v * ml).toLocaleString('ja-JP') + ' 円'
+            : '— 円'
+      }
+      $('retail').oninput = $('volume').oninput = calc;
+
+      function showReceiptImage(image, name) {
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(image);
+        $('preview').src = url;
+        $('preview').style.display = 'block';
+        $('filename').textContent = name;
+      }
+
+      function closeCamera() {
+        cameraRequest += 1;
+        cameraVideo.srcObject?.getTracks().forEach(track => track.stop());
+        cameraVideo.srcObject = null;
+        $('cameraPanel').hidden = true;
+        $('cameraBtn').disabled = false;
+        takePhoto.disabled = true;
+        cameraNotice.textContent = '';
+      }
+
+      $('cameraBtn').onclick = async () => {
+        cameraNotice.textContent = '';
+        if (!navigator.mediaDevices?.getUserMedia) {
+          cameraNotice.textContent = 'カメラを直接起動するには、ブラウザで HTTPS または localhost のページを開いてください。';
+          $('camera').click();
+          return;
+        }
+
+        const request = ++cameraRequest;
+        $('cameraBtn').disabled = true;
+        $('cameraPanel').hidden = false;
+        cameraNotice.textContent = 'カメラを起動しています。許可を求められたら「許可」を選んでください。';
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          if (request !== cameraRequest) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+          }
+          cameraVideo.srcObject = stream;
+          await cameraVideo.play();
+          if (request !== cameraRequest) return;
+          takePhoto.disabled = false;
+          cameraNotice.textContent = '';
+        } catch (error) {
+          if (request !== cameraRequest) return;
+          closeCamera();
+          cameraNotice.textContent = error.name === 'NotAllowedError'
+            ? 'カメラへのアクセスが許可されませんでした。ブラウザの設定を確認するか、「画像を選択」を使ってください。'
+            : 'カメラを起動できませんでした。カメラの接続を確認するか、「画像を選択」を使ってください。';
+        }
+      };
+
+      takePhoto.onclick = () => {
+        if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
+        const request = cameraRequest;
+        const canvas = document.createElement('canvas');
+        canvas.width = cameraVideo.videoWidth;
+        canvas.height = cameraVideo.videoHeight;
+        canvas.getContext('2d').drawImage(cameraVideo, 0, 0);
+        takePhoto.disabled = true;
+        canvas.toBlob(image => {
+          if (request !== cameraRequest) return;
+          if (!image) {
+            takePhoto.disabled = false;
+            cameraNotice.textContent = '撮影画像を取り込めませんでした。もう一度撮影してください。';
+            return;
+          }
+          closeCamera();
+          showReceiptImage(image, '撮影したレシート.jpg');
+          $('cameraBtn').focus();
+        }, 'image/jpeg', 0.92);
+      };
+
+      $('closeCamera').onclick = () => {
+        closeCamera();
+        $('cameraBtn').focus();
+      };
+      window.addEventListener('pagehide', closeCamera);
+
+      $('fileBtn').onclick = () => {
+        closeCamera();
+        $('file').click();
+      };
+      for (const id of ['camera', 'file']) {
+        $(id).onchange = () => {
+          const file = $(id).files[0];
+          if (!file) return;
+          closeCamera();
+          showReceiptImage(file, file.name);
+          $(id).value = '';
+        };
+      }
+
+      $('ocr').onclick = () =>
+        $('ocrnotice').textContent = 'OCRは未接続です。手動で入力してください。';
+
+      function find() {
+        return masters.find(m => m.name === $('name').value.trim())
+      }
+
+      function next() {
+        return Math.max(0, ...masters.map(m => m.no)) + 1
+      }
+
+      function match(fill) {
+        if (!$('name').value.trim()) {
+          $('lookupnotice').textContent = '銘柄を入力してください。';
+          return
+        }
+        const m = find();
+        $('no').textContent = String(m ? m.no : next()).padStart(4, '0');
+        $('status').textContent = m ? '登録済み・再入荷' : '新規登録予定';
+        if (m && fill) {
+          $('pref').value = m.pref;
+          $('brewery').value = m.brewery
+        }
+        return m
+      }
+
+      $('match').onclick = () => match(false);
+      $('lookup').onclick = () => {
+        const m = match(true);
+        if ($('name').value.trim())
+          $('lookupnotice').textContent = m
+            ? 'サンプルマスターから取得しました。'
+            : '外部情報取得APIは未接続です。'
+      };
+      $('name').oninput = () => {
+        $('no').textContent = '未採番';
+        $('status').textContent = '未照合'
+      };
+      $('research').onclick = () =>
+        $('researchnotice').textContent = '価格検索・予想額算出は未接続です。手動入力できます。';
+
+      $('clear').onclick = () => {
+        closeCamera();
+        $('form').reset();
+        $('date').value = today();
+        $('preview').style.display = 'none';
+        $('preview').removeAttribute('src');
+        if (url) URL.revokeObjectURL(url);
+        url = undefined;
+        $('filename').textContent = '画像未選択・手動入力も可能';
+        $('name').oninput();
+        calc();
+        document.querySelectorAll('.notice').forEach(e => e.textContent = '')
+      };
+
+      $('form').onsubmit = e => {
+        e.preventDefault();
+        const name = $('name').value.trim();
+        if (!name) return;
+        let m = find();
+        if (!m) {
+          m = { no: next(), name, pref: $('pref').value, brewery: $('brewery').value };
+          masters.push(m)
+        }
+        $('no').textContent = String(m.no).padStart(4, '0');
+        $('status').textContent = '登録済み';
+        $('result').textContent = 'No.' + m.no + ' を仮登録しました。画面内のみの記録です。';
+        $('records').hidden = false;
+        const d = document.createElement('div');
+        d.className = 'record';
+        d.textContent = 'No.' + m.no + ' ' + name + ' ／ ' + $('store').value + ' ／ ' + $('date').value + ' ／ ' + $('qty').value + '本';
+        $('list').prepend(d);
+        $('result').scrollIntoView({ block: 'center', behavior: 'smooth' })
+      };
+    </script>
+  </body>
+</html>
