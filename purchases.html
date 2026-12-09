@@ -5,12 +5,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#233f35">
     <title>登録商品一覧 | 日本酒仕入れ管理</title>
+    <link rel="stylesheet" href="./navigation.css">
     <style>
       * { box-sizing: border-box; }
       body { margin: 0; background: #f5f6f3; color: #26332f; font: 16px system-ui, sans-serif; }
-      header { background: #233f35; color: white; padding: 16px; font-weight: bold; }
       main { max-width: 720px; margin: auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
-      nav a { display: inline-flex; align-items: center; min-height: 48px; color: #315b45; }
       h1 { margin: 4px 0 16px; font-size: 24px; }
       :focus-visible { outline: 3px solid #75a88a; outline-offset: 2px; }
       #summary, .meta { color: #536359; font-size: 14px; }
@@ -21,9 +20,16 @@
     </style>
   </head>
   <body>
-    <header>日本酒仕入れ管理</header>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <div class="site-title">日本酒仕入れ管理</div>
+        <nav class="site-nav" aria-label="メインナビゲーション">
+          <a href="./index.html">仕入れ登録</a>
+          <a href="./purchases.html" aria-current="page">登録商品一覧</a>
+        </nav>
+      </div>
+    </header>
     <main>
-      <nav aria-label="ページ移動"><a href="./index.html">← 仕入れ登録へ</a></nav>
       <h1>登録商品一覧</h1>
       <p id="summary">現在は画面確認用です。登録データの表示は停止しています。</p>
       <ul id="purchases" aria-label="登録した仕入れ"></ul>
