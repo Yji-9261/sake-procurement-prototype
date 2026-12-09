@@ -19,48 +19,14 @@
       li strong, .meta { display: block; }
       .meta { margin-top: 4px; }
     </style>
-    <script defer src="./purchases.js"></script>
   </head>
   <body>
     <header>日本酒仕入れ管理</header>
     <main>
       <nav aria-label="ページ移動"><a href="./index.html">← 仕入れ登録へ</a></nav>
       <h1>登録商品一覧</h1>
-      <p id="summary" role="status"></p>
+      <p id="summary">現在は画面確認用です。登録データの表示は停止しています。</p>
       <ul id="purchases" aria-label="登録した仕入れ"></ul>
     </main>
-    <script>
-      document.addEventListener('DOMContentLoaded', () => {
-        const list = document.getElementById('purchases');
-        const summary = document.getElementById('summary');
-
-        function refresh() {
-          list.replaceChildren();
-          try {
-            const purchases = purchaseStore.read();
-            summary.textContent = purchases.length
-              ? purchases.length + '件の仕入れ ／ 合計 ' + purchases.reduce((sum, item) => sum + item.qty, 0) + '本'
-              : '登録された商品はまだありません。';
-            for (const purchase of [...purchases].reverse()) {
-              const row = document.createElement('li');
-              const name = document.createElement('strong');
-              name.textContent = purchase.name;
-              const details = document.createElement('span');
-              details.className = 'meta';
-              details.textContent = 'No.' + String(purchase.no).padStart(4, '0')
-                + ' ／ ' + purchase.store + ' ／ ' + purchase.date + ' ／ ' + purchase.qty + '本';
-              row.append(name, details);
-              list.append(row);
-            }
-          } catch {
-            summary.textContent = '登録内容を読み込めませんでした。';
-          }
-        }
-
-        window.addEventListener('pageshow', refresh);
-        window.addEventListener('storage', refresh);
-        refresh();
-      });
-    </script>
   </body>
 </html>

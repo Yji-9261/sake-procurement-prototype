@@ -194,11 +194,11 @@
     <main>
       <h1>仕入れ登録</h1>
       <p><a class="page-link" href="./purchases.html">登録商品一覧</a></p>
-      <form id="form">
+      <div id="form">
         <section class="panel">
           <h2>01　レシート・納品書</h2>
           <div class="upload">
-            <a href="#file" id="fileLink">画像を選択</a>
+            <span aria-disabled="true">画像を選択</span>
             <input hidden style="display:none" type="file" id="camera" accept="image/*" capture="environment">
             <input hidden style="display:none" type="file" id="file" accept="image/*">
             <p id="filename">画像未選択・手動入力も可能</p>
@@ -207,12 +207,12 @@
               <video id="cameraVideo" autoplay muted playsinline aria-label="カメラ映像"></video>
               <div class="buttons">
                 <button type="button" id="takePhoto" disabled>撮影する</button>
-                <button type="button" id="closeCamera">閉じる</button>
+                <button type="button" id="closeCamera" disabled>閉じる</button>
               </div>
             </div>
             <div class="notice" id="cameraNotice" role="status"></div>
           </div>
-          <button type="button" id="cameraBtn" style="width:100%;margin-top:12px">カメラで撮影</button>
+          <button type="button" id="cameraBtn" style="width:100%;margin-top:12px" disabled>カメラで撮影</button>
         </section>
         <section class="panel">
           <h2>02　仕入れ情報</h2>
@@ -258,8 +258,8 @@
             <span class="tag" id="status">未照合</span>
           </div>
           <div class="buttons" style="margin:12px 0">
-            <button type="button" id="match">銘柄を照合</button>
-            <button type="button" id="lookup">情報を自動補完</button>
+            <button type="button" id="match" disabled>銘柄を照合</button>
+            <button type="button" id="lookup" disabled>情報を自動補完</button>
           </div>
           <div class="grid">
             <div>
@@ -304,235 +304,14 @@
           <p>※ 実際の店舗販売価格ではありません。</p>
         </section>
         <div id="result" class="notice" role="status"></div>
-        <p>登録内容はこのブラウザに保存されます。</p>
+        <p>現在は画面確認用です。入力内容は登録されません。</p>
         <div class="footer">
           <div class="buttons">
-            <button type="button" id="clear">クリア</button>
-            <button class="primary" type="submit">仕入れ情報を登録する</button>
+            <button type="button" id="clear" disabled>クリア</button>
+            <button class="primary" type="button" disabled>仕入れ情報を登録する</button>
           </div>
         </div>
-      </form>
+      </div>
     </main>
-    <script src="./purchases.js"></script>
-    <script>
-      const $ = id => document.getElementById(id);
-      const sample = { name: '獺祭 純米大吟醸45', pref: '山口県', brewery: '旭酒造' };
-      let url;
-      let cameraRequest = 0;
-      const cameraVideo = $('cameraVideo');
-      const cameraNotice = $('cameraNotice');
-      const cameraButton = $('cameraBtn');
-      const takePhoto = $('takePhoto');
-
-      function today() {
-        const d = new Date();
-        return [
-          d.getFullYear(),
-          String(d.getMonth() + 1).padStart(2, '0'),
-          String(d.getDate()).padStart(2, '0')
-        ].join('-')
-      }
-      $('date').value = today();
-
-      function amount(id) {
-        const value = $(id).value;
-        return value === '' ? null : Number(value);
-      }
-
-      function servingPrice(ml) {
-        const retail = amount('retail');
-        const volume = amount('volume');
-        return retail !== null && volume > 0 ? Math.round(retail / volume * ml) : null;
-      }
-
-      function calc() {
-        for (const [id, ml] of [['glass', 80], ['gou', 180]]) {
-          const price = servingPrice(ml);
-          $(id).textContent = price === null ? '— 円' : price.toLocaleString('ja-JP') + ' 円';
-        }
-      }
-      $('retail').oninput = $('volume').oninput = calc;
-
-      function showReceiptImage(image, name) {
-        if (url) URL.revokeObjectURL(url);
-        url = URL.createObjectURL(image);
-        $('preview').src = url;
-        $('preview').style.display = 'block';
-        $('filename').textContent = name;
-      }
-
-      function closeCamera() {
-        cameraRequest += 1;
-        cameraVideo.srcObject?.getTracks().forEach(track => track.stop());
-        cameraVideo.srcObject = null;
-        $('cameraPanel').hidden = true;
-        if (cameraButton) cameraButton.disabled = false;
-        takePhoto.disabled = true;
-        cameraNotice.textContent = '';
-      }
-
-      cameraButton?.addEventListener('click', async () => {
-        cameraNotice.textContent = '';
-        if (!navigator.mediaDevices?.getUserMedia) {
-          cameraNotice.textContent = 'カメラを直接起動するには、ブラウザで HTTPS または localhost のページを開いてください。';
-          $('camera').click();
-          return;
-        }
-
-        const request = ++cameraRequest;
-        cameraButton.disabled = true;
-        $('cameraPanel').hidden = false;
-        cameraNotice.textContent = 'カメラを起動しています。許可を求められたら「許可」を選んでください。';
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' } },
-            audio: false
-          });
-          if (request !== cameraRequest) {
-            stream.getTracks().forEach(track => track.stop());
-            return;
-          }
-          cameraVideo.srcObject = stream;
-          await cameraVideo.play();
-          if (request !== cameraRequest) return;
-          takePhoto.disabled = false;
-          cameraNotice.textContent = '';
-        } catch (error) {
-          if (request !== cameraRequest) return;
-          closeCamera();
-          cameraNotice.textContent = error.name === 'NotAllowedError'
-            ? 'カメラへのアクセスが許可されませんでした。ブラウザの設定を確認するか、「画像を選択」を使ってください。'
-            : 'カメラを起動できませんでした。カメラの接続を確認するか、「画像を選択」を使ってください。';
-        }
-      });
-
-      takePhoto.onclick = () => {
-        if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
-        const request = cameraRequest;
-        const canvas = document.createElement('canvas');
-        canvas.width = cameraVideo.videoWidth;
-        canvas.height = cameraVideo.videoHeight;
-        canvas.getContext('2d').drawImage(cameraVideo, 0, 0);
-        takePhoto.disabled = true;
-        canvas.toBlob(image => {
-          if (request !== cameraRequest) return;
-          if (!image) {
-            takePhoto.disabled = false;
-            cameraNotice.textContent = '撮影画像を取り込めませんでした。もう一度撮影してください。';
-            return;
-          }
-          closeCamera();
-          showReceiptImage(image, '撮影したレシート.jpg');
-          cameraButton?.focus();
-        }, 'image/jpeg', 0.92);
-      };
-
-      $('closeCamera').onclick = () => {
-        closeCamera();
-        cameraButton?.focus();
-      };
-      window.addEventListener('pagehide', closeCamera);
-
-      $('fileLink').onclick = event => {
-        event.preventDefault();
-        closeCamera();
-        $('file').click();
-      };
-      for (const id of ['camera', 'file']) {
-        $(id).onchange = () => {
-          const file = $(id).files[0];
-          if (!file) return;
-          closeCamera();
-          showReceiptImage(file, file.name);
-          $(id).value = '';
-        };
-      }
-
-      function match(fill) {
-        const name = $('name').value.trim();
-        if (!name) {
-          $('lookupnotice').textContent = '銘柄を入力してください。';
-          return;
-        }
-        try {
-          const purchases = purchaseStore.read();
-          const previous = purchaseStore.find(purchases, name);
-          $('no').textContent = String(previous?.no ?? purchaseStore.next(purchases)).padStart(4, '0');
-          $('status').textContent = previous ? '登録済み・再入荷' : '新規登録予定';
-          if (fill) {
-            const details = previous ?? (name === sample.name ? sample : null);
-            for (const id of ['pref', 'brewery', 'taste', 'comment']) {
-              if (details?.[id] && !$(id).value.trim()) $(id).value = details[id];
-            }
-            $('lookupnotice').textContent = details
-              ? '登録済み情報またはサンプルから取得しました。'
-              : '対象の情報が見つかりませんでした。';
-          }
-        } catch {
-          $('lookupnotice').textContent = '保存済みの登録情報を読み込めませんでした。';
-        }
-      }
-
-      $('match').onclick = () => match(false);
-      $('lookup').onclick = () => match(true);
-      $('name').oninput = () => {
-        $('no').textContent = '未採番';
-        $('status').textContent = '未照合'
-      };
-
-      $('clear').onclick = () => {
-        closeCamera();
-        $('form').reset();
-        $('date').value = today();
-        $('preview').style.display = 'none';
-        $('preview').removeAttribute('src');
-        if (url) URL.revokeObjectURL(url);
-        url = undefined;
-        $('filename').textContent = '画像未選択・手動入力も可能';
-        $('name').oninput();
-        calc();
-        document.querySelectorAll('.notice').forEach(e => e.textContent = '')
-      };
-
-      $('form').onsubmit = async event => {
-        event.preventDefault();
-        const name = $('name').value.trim();
-        if (!name) {
-          $('result').textContent = '銘柄を入力してください。';
-          return;
-        }
-        const entry = {
-          name,
-          store: $('store').value,
-          date: $('date').value,
-          volume: amount('volume'),
-          qty: amount('qty'),
-          purchase: amount('purchase'),
-          retail: amount('retail'),
-          pref: $('pref').value.trim(),
-          brewery: $('brewery').value.trim(),
-          taste: $('taste').value.trim(),
-          comment: $('comment').value.trim(),
-          glass: servingPrice(80),
-          gou: servingPrice(180),
-          market: amount('market'),
-          estimate: amount('estimate')
-        };
-        const submit = event.submitter ?? $('form').querySelector('[type="submit"]');
-        if (submit.disabled) return;
-        submit.disabled = true;
-        try {
-          const saved = await purchaseStore.register(entry);
-          $('no').textContent = String(saved.no).padStart(4, '0');
-          $('status').textContent = '登録済み';
-          $('result').textContent = 'No.' + saved.no + ' を登録しました。「登録商品一覧」で確認できます。';
-        } catch {
-          $('result').textContent = '登録できませんでした。ブラウザの保存設定をご確認ください。';
-        } finally {
-          submit.disabled = false;
-        }
-        $('result').scrollIntoView({ block: 'center', behavior: 'smooth' });
-      };
-    </script>
   </body>
 </html>
