@@ -12,20 +12,13 @@
       main { max-width: 720px; margin: auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
       nav a { display: inline-flex; align-items: center; min-height: 48px; color: #315b45; }
       h1 { margin: 4px 0 16px; font-size: 24px; }
-      button { width: 100%; min-height: 48px; padding: 12px; border: 0; border-radius: 8px; background: #315b45; color: white; font: inherit; font-weight: 600; cursor: pointer; }
-      button:disabled { background: #e1e8e1; color: #49594e; cursor: default; }
       :focus-visible { outline: 3px solid #75a88a; outline-offset: 2px; }
-      #status { margin: 12px 0; }
-      #status:empty { display: none; }
       #summary, .meta { color: #536359; font-size: 14px; }
       ul { list-style: none; margin: 0; padding: 0; }
       li { margin: 10px 0; padding: 14px; border: 1px solid #dce2dc; border-radius: 10px; background: white; overflow-wrap: anywhere; }
       li strong, .meta { display: block; }
       .meta { margin-top: 4px; }
     </style>
-    <script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"
-      integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz"
-      crossorigin="anonymous"></script>
     <script defer src="./purchases.js"></script>
   </head>
   <body>
@@ -33,24 +26,18 @@
     <main>
       <nav aria-label="ページ移動"><a href="./index.html">← 仕入れ登録へ</a></nav>
       <h1>登録商品一覧</h1>
-      <button id="export" type="button" disabled>Excelで出力</button>
-      <p id="status" role="status"></p>
-      <p id="summary"></p>
+      <p id="summary" role="status"></p>
       <ul id="purchases" aria-label="登録した仕入れ"></ul>
     </main>
     <script>
       document.addEventListener('DOMContentLoaded', () => {
         const list = document.getElementById('purchases');
         const summary = document.getElementById('summary');
-        const status = document.getElementById('status');
-        const exportButton = document.getElementById('export');
-        let purchases = [];
-        let exporting = false;
 
         function refresh() {
           list.replaceChildren();
           try {
-            purchases = purchaseStore.read();
+            const purchases = purchaseStore.read();
             summary.textContent = purchases.length
               ? purchases.length + '件の仕入れ ／ 合計 ' + purchases.reduce((sum, item) => sum + item.qty, 0) + '本'
               : '登録された商品はまだありません。';
@@ -66,72 +53,9 @@
               list.append(row);
             }
           } catch {
-            purchases = [];
             summary.textContent = '登録内容を読み込めませんでした。';
           }
-          exportButton.disabled = exporting || purchases.length === 0;
         }
-
-        async function exportWorkbook() {
-          const workbook = new ExcelJS.Workbook();
-          const sheet = workbook.addWorksheet('仕入れリスト', { views: [{ state: 'frozen', ySplit: 1 }] });
-          sheet.columns = [
-            { header: 'No', key: 'no', width: 8 },
-            { header: '銘柄', key: 'name', width: 30 },
-            { header: '生産県名', key: 'pref', width: 14 },
-            { header: '蔵名', key: 'brewery', width: 25 },
-            { header: 'お口', key: 'taste', width: 12 },
-            { header: 'コメント', key: 'comment', width: 50 },
-            { header: '定価グラス', key: 'glass', width: 15 },
-            { header: '定価1合', key: 'gou', width: 15 },
-            { header: '市場価格グラス', key: 'market', width: 18 },
-            { header: 'うちで売れる予想額グラス', key: 'estimate', width: 27 }
-          ];
-          sheet.getRow(1).eachCell(cell => {
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F4E79' } };
-            cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-          });
-          for (const key of ['name', 'pref', 'brewery', 'taste', 'comment']) {
-            sheet.getColumn(key).alignment = { vertical: 'top', wrapText: true };
-          }
-          for (const purchase of purchases) {
-            for (let bottle = 0; bottle < purchase.qty; bottle += 1) sheet.addRow(purchase);
-          }
-
-          const binary = await workbook.xlsx.writeBuffer();
-          const file = new Blob([binary], {
-            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-          });
-          const url = URL.createObjectURL(file);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = '仕入れリスト.xlsx';
-          document.body.append(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 30_000);
-        }
-
-        exportButton.onclick = async () => {
-          refresh();
-          if (!purchases.length || exporting) return;
-          if (!window.ExcelJS) {
-            status.textContent = 'Excelの出力機能を読み込めませんでした。通信を確認してページを再読み込みしてください。';
-            return;
-          }
-          exporting = true;
-          exportButton.disabled = true;
-          status.textContent = 'Excelファイルを作成しています。';
-          try {
-            await exportWorkbook();
-            status.textContent = '仕入れリスト.xlsx のダウンロードを開始しました。';
-          } catch {
-            status.textContent = 'Excelファイルを作成できませんでした。もう一度お試しください。';
-          } finally {
-            exporting = false;
-            exportButton.disabled = false;
-          }
-        };
 
         window.addEventListener('pageshow', refresh);
         window.addEventListener('storage', refresh);
