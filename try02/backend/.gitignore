@@ -1,0 +1,43 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.encrypted
+!.env.*.encrypted
+/auth.json
+/storage/*.key
+
+# Composer and Node.js
+/vendor
+/node_modules
+
+# Laravel and Vite
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/pail
+*.log
+
+# Tests and code quality
+/.phpunit.cache
+.phpunit.result.cache
+/.php-cs-fixer.cache
+/coverage
+
+# Local development
+Homestead.json
+Homestead.yaml
+_ide_helper.php
+.phpactor.json
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.vscode
+/.zed
+
+# Operating system
+.DS_Store
+Thumbs.db
