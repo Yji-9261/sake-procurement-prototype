@@ -62,6 +62,9 @@ class SakeSeeder extends Seeder
                 ]);
 
                 foreach ($counts as $index => $count) {
+                    // ストア紐つけ
+                    $sake->stores()->attach($stores[$index]->id);
+
                     for ($i = 0; $i < $count; $i++) {
                         $sake->bottles()->create([
                             'store_id' => $stores[$index]->id,

@@ -2,8 +2,7 @@
 
 namespace App\Providers;
 
-use App\View\Composers\SakeComposer;
-use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,11 +20,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer([
-            'sakes.index',
-            'sakes.create',
-            'sakes.edit',
-            'sakes.receipt',
-        ], SakeComposer::class);
+        if (str_contains(request()->getHost(), 'trycloudflare.com')) {
+            URL::forceScheme('https');
+        }
     }
 }

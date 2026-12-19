@@ -1,0 +1,10 @@
+{
+    "[php]": {
+        "editor.defaultFormatter": "open-southeners.laravel-pint",
+        "editor.formatOnSave": true,
+        "editor.formatOnSaveMode": "file"
+    },
+    "laravel-pint.enable": true,
+    "laravel-pint.runInLaravelSail": true,
+    "laravel-pint.sailExecutablePath": "backend/vscode-sail"
+}

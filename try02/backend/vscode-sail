@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# VS Code runs Sail from the workspace root and passes workspace-relative paths.
+set -eu
+cd "$(dirname "$0")"
+args=()
+for arg in "$@"; do
+    args+=("${arg#backend/}")
+done
+exec ./vendor/bin/sail "${args[@]}"

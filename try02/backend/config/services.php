@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'gemini' => [
+        'key' => env('GOOGLE_GEMINI_API_KEY'),
+        'model' => env('GOOGLE_GEMINI_API_MODEL', 'gemini-3.5-flash-lite'),
+        'thinking_level' => strtoupper(env('GOOGLE_GEMINI_THINKING_LEVEL', 'LOW')),
+    ],
+
 ];

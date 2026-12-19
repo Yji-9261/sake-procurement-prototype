@@ -31,6 +31,14 @@ class Bottle extends Model
         return $query->whereNull($this->qualifyColumn('finished_at'));
     }
 
+    public function scopeInStockByStore(Builder $query, ?int $storeId): Builder
+    {
+        return $query->inStock()
+            ->when($storeId, function ($query) use ($storeId) {
+                return $query->where('store_id', $storeId);
+            });
+    }
+
     public function sake(): BelongsTo
     {
         return $this->belongsTo(Sake::class);

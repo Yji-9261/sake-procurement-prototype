@@ -3,48 +3,97 @@
 @section('title', '日本酒在庫')
 
 @section('content')
-    <main id="inventoryList" data-edit="{{ route('sakes.edit', ['id' => 0]) }}">
-        <nav>
-            <div class="flex">
-                <h1>日本酒在庫</h1>
-                <b id="count"></b>
-            </div>
+    <main id="inventoryList">
+        @php
+            $storeLabels = \App\Models\Store::STOCK_LABELS;
+            $storeIds = \App\Models\Store::whereIn('name', array_keys($storeLabels))->pluck('id', 'name');
+            $locations = [0 => '総在庫'];
+            foreach ($storeLabels as $name => $label) {
+                if ($storeIds->has($name)) {
+                    $locations[$storeIds[$name]] = $label;
+                }
+            }
+            $location = request()->integer('location');
+            $location = isset($locations[$location]) ? $location : 0;
+            $columns = [
+                'number' => 'No',
+                'name' => '商品',
+                'area' => '生産元',
+                'stock' => '在庫',
+                'purchaseDate' => '仕入日',
+                'purchasePrice' => '単価',
+            ];
+            $active = collect(array_keys($columns))->first(fn ($key) => request()->has($key), 'number');
+            $ascending = request()->query($active, 'asc') === 'asc';
+        @endphp
 
-            <div class="flex">
-                <button id="report">仕入れ履歴</button>
-                <button id="scan" data-url="{{ route('sakes.receipt') }}">レシート入力</button>
-                <button class="primary" id="add" data-url="{{ route('sakes.create') }}">新規登録</button>
+        <nav class="inventory-heading">
+            <div class="search">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="10" cy="10" r="7"/>
+                    <path d="m15 15 6 6"/>
+                </svg>
+                <input type="search" id="sake-search" placeholder="日本酒名" aria-label="日本酒名で検索" aria-controls="products">
             </div>
+            <form class="inventory-location" method="GET" action="{{ route('sakes.index') }}" aria-label="在庫の表示先">
+                @if (request()->has($active))
+                    <input type="hidden" name="{{ $active }}" value="{{ $ascending ? 'asc' : 'desc' }}">
+                @endif
+                <select name="location" aria-label="在庫の表示先" onchange="this.form.requestSubmit()">
+                    @foreach ($locations as $key => $label)
+                        <option value="{{ $key }}" @selected($location === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                <noscript><button type="submit">表示</button></noscript>
+            </form>
         </nav>
 
-        <select id="stores" aria-label="在庫の表示先"></select>
+        @if (session('status'))
+            <p role="status">{{ session('status') }}</p>
+        @endif
 
-        <div class="flex">
-            <div class="search">
-                <input id="query" type="search" placeholder="商品名で検索" aria-label="商品名で検索">
+        <div id="list">
+            <form class="row head" id="columns" method="GET" action="{{ route('sakes.index') }}">
+                @if ($location !== 0)
+                    <input type="hidden" name="location" value="{{ $location }}">
+                @endif
+                @foreach ($columns as $key => $label)
+                    @php
+                        $current = $key === $active;
+                        $descendingNext = $current && $ascending;
+                    @endphp
+                    <button type="submit" name="{{ $key }}" value="{{ $descendingNext ? 'desc' : 'asc' }}"
+                        @class(['origin' => $key === 'area'])
+                        @if ($current) data-current @endif
+                        aria-label="{{ $label }}{{ $current ? ($ascending ? '（昇順）' : '（降順）') : '' }}を{{ $descendingNext ? '降順' : '昇順' }}に並べ替え">
+                        {{ $label }}@if ($current)<span aria-hidden="true">{{ $ascending ? '↑' : '↓' }}</span>@endif
+                    </button>
+                @endforeach
+            </form>
+            <div id="products">
+                @forelse ($products as $sake)
+                    <a class="row" href="{{ route('sakes.edit', ['id' => $sake->id]) }}">
+                        <span>{{ sprintf('%03d', $sake->no) }}</span>
+                        <span>
+                            <strong class="productName">{{ $sake->name }}</strong>
+                            <small>{{ $sake->capacity }} ml</small>
+                        </span>
+                        <span class="origin">{{ $sake->area_name ?? '—' }}<small>{{ $sake->brewery_name }}</small></span>
+                        <span class="qtyCell">
+                            <b @class(['stock', 'zero' => !$sake->stock])>{{ $sake->stock }} 本</b>
+                        </span>
+                        <span class="dateCell">{{ $sake->latestBottle?->purchased_on->format('Y-m-d') ?? '—' }}</span>
+                        <span class="right">{{ $sake->latestBottle ? '¥'.number_format($sake->latestBottle->purchase_price) : '—' }}</span>
+                        <span class="arrow" aria-hidden="true">›</span>
+                    </a>
+                @empty
+                    <p class="empty">登録された商品はありません。</p>
+                @endforelse
+                <p class="empty" id="no-matches" role="status" hidden>該当する日本酒はありません。</p>
             </div>
-        </div>
-
-        <p class="muted">入荷分はストックに入り、一覧の商品を選ぶと在庫を変更できます。仕入日と仕入単価は全店舗共通の最新記録です。</p>
-
-        <div id="list" style="margin-bottom:16px">
-            <div class="row head" id="columns" role="group" aria-label="並び替え"></div>
-            <div id="products"></div>
-        </div>
-
-        <div class="flex" style="justify-content:space-between;margin-bottom:36px">
-            <span class="muted">試作版 · 変更はブラウザ内のみ保存（DB更新時にリセット）</span>
         </div>
     </main>
-
-    <dialog id="modal">
-        <nav>
-            <h2 id="title"></h2>
-            <button id="close" aria-label="閉じる">×</button>
-        </nav>
-
-        <div id="content"></div>
-    </dialog>
+    <script type="module">
+        {!! file_get_contents(resource_path('js/sake-search.js')) !!}
+    </script>
 @endsection
-
-@section('script', 'list')
