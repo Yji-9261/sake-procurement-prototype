@@ -56,32 +56,43 @@ class ReceiptOcrTest extends TestCase
         Http::assertSent(fn ($request) => str_contains($request->url(), 'test-model:streamGenerateContent')
             && $request['generationConfig']['thinkingConfig']['thinkingLevel'] === config('services.gemini.thinking_level')
             && collect($request['contents'][0]['parts'])->contains('inline_data.data', base64_encode($jpeg->getContent())));
-        $this->assertDatabaseCount('bottles', 0);
-        Store::create(['name' => 'ストック']);
+        $this->assertDatabaseCount('sake_purchases', 0);
+        Store::create(['name' => 'ストック', 'type' => 1]);
         $url = route('api.receipt.store');
         $receipt['id'] = $result['id'];
         $invalid = $receipt;
         $invalid['items'][1]['sakeId'] = 900;
         $this->postJson($url, $invalid)->assertUnprocessable();
-        $this->assertDatabaseCount('bottles', 0);
-        $this->assertDatabaseCount('sakes', 0);
+        $this->assertDatabaseCount('sake_purchases', 0);
+        $this->assertDatabaseCount('sake_brands', 0);
         $this->postJson($url, $receipt)->assertOk();
         $this->postJson($url, $receipt)->assertOk();
-        $this->assertDatabaseHas('sakes', ['area_name' => null, 'brewery_name' => null, 'flavor' => null]);
+        $this->assertDatabaseHas('sake_brands', ['area_name' => null, 'brewery_name' => null]);
         $this->assertDatabaseCount('arrival_receipts', 1);
-        $this->assertDatabaseCount('bottles', 2);
-        $this->assertDatabaseCount('sakes', 2);
+        $this->assertDatabaseCount('sake_purchases', 2);
+        $this->assertDatabaseCount('sake_brands', 1);
+        $this->assertSame([720, 1800], DB::table('sake_purchases')->orderBy('id')->pluck('volume_ml')->all());
+        DB::table('sake_menus')->update(['comment' => '保持', 'glass_price' => 800]);
+        $before = DB::table('sake_brands')->first();
         $receipt['id'] = (string) Str::uuid();
-        $receipt['items'] = [$line + ['capacity' => 720, 'sakeId' => DB::table('sakes')->where('capacity', 720)->value('id')]];
+        $receipt['items'] = [$line + ['capacity' => 720, 'sakeId' => DB::table('sake_brands')->value('id')]];
         $receipt['items'][0]['lineTotal'] = 450;
         $receipt['totalAmount'] = 495;
         $this->postJson($url, $receipt)->assertOk();
-        $this->assertDatabaseCount('sakes', 2);
-        $this->assertDatabaseCount('bottles', 3);
+        $this->assertDatabaseCount('sake_brands', 1);
+        $this->assertDatabaseCount('sake_purchases', 3);
         $saved = DB::table('arrival_receipts')->where('id', $receipt['id'])->value('receipt');
         $this->assertSame($receipt['totalAmount'], json_decode($saved, true)['input']['totalAmount']);
         $this->assertSame(450, json_decode($saved, true)['input']['items'][0]['lineTotal']);
-        $this->assertSame(500, DB::table('bottles')->latest('id')->value('purchase_price'));
+        $this->assertSame(500, DB::table('sake_purchases')->latest('id')->value('retail_price'));
+        $receipt['id'] = (string) Str::uuid();
+        $receipt['items'] = [['name' => 'ﾃｽﾄ 酒', 'capacity' => 300, 'quantity' => 1, 'unitPrice' => null, 'lineTotal' => null]];
+        $receipt['totalAmount'] = null;
+        $this->postJson($url, $receipt)->assertOk();
+        $this->assertDatabaseHas('sake_menus', ['comment' => '保持', 'glass_price' => 800]);
+        $this->assertSame(4, DB::table('sake_stores')->sum('quantity'));
+        $this->assertEquals($before, DB::table('sake_brands')->sole());
+        $this->assertDatabaseHas('sake_purchases', ['sake_brand_id' => $before->id, 'volume_ml' => 300, 'retail_price' => null]);
     }
 
     private function mockStream(string $text): void

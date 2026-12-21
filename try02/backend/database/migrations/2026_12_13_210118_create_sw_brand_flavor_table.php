@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('sw_brand_flavor', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('flavor_tag_id')->constrained('sw_flavor_tags')->cascadeOnDelete();
-            $table->foreignId('brand_id')->constrained('sw_brands')->cascadeOnDelete();
-            $table->unique(['brand_id', 'flavor_tag_id']);
+            $table->foreignId('sw_flavor_tag_id')->constrained('sw_flavor_tags')->cascadeOnDelete();
+            $table->foreignId('sw_brand_id')->constrained('sw_brands')->cascadeOnDelete();
+            $table->unique(['sw_brand_id', 'sw_flavor_tag_id']);
         });
     }
 

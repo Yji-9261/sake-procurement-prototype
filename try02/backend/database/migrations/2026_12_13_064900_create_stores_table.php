@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('stores', function (Blueprint $table) {
             $table->id();
+            $table->unsignedTinyInteger('type')->default(0);
             $table->string('name')->unique();
             $table->timestamps();
         });

@@ -14,17 +14,17 @@ class Brewery extends Model
 
     protected $fillable = [
         'id',
-        'area_id',
+        'sw_area_id',
         'name',
     ];
 
     public function area(): BelongsTo
     {
-        return $this->belongsTo(Area::class);
+        return $this->belongsTo(Area::class, 'sw_area_id');
     }
 
     public function brands(): HasMany
     {
-        return $this->hasMany(Brand::class);
+        return $this->hasMany(Brand::class, 'sw_brewery_id');
     }
 }

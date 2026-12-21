@@ -30,6 +30,7 @@
                             @include('sakes.arrival-options')
                         </details>
                         <a href="{{ route('sakes.menu', [], false) }}">メニュー作成</a>
+                        <a href="{{ route('sakes.qr.index', [], false) }}">QR表示</a>
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
                             <button id="logout" type="submit">ログアウト</button>

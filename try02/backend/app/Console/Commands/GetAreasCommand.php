@@ -21,7 +21,7 @@ class GetAreasCommand extends Command
             'Content-Type' => 'application/json', ])
             ->get('https://muro.sakenowa.com/sakenowa-data/api/areas');
 
-        // さけのわでエリア未定義の蔵元は area_id が 0。
+        // さけのわでエリア未定義の蔵元は sw_area_id が 0。
         Area::updateOrCreate(['id' => 0], ['name' => 'その他']);
 
         $areas = $response->json('areas');

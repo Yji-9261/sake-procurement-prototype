@@ -15,12 +15,12 @@ class MenuController extends Controller
         foreach (['本店', '2号店'] as $name) {
             $id = $stores->get($name);
             $menus[Store::STOCK_LABELS[$name]] = $id === null ? null : Sake::query()
-                ->whereHas('bottles', fn ($query) => $query->inStockByStore($id))
-                ->orderBy('no')
-                ->get(['no', 'name', 'comment', 'flavor', 'glass_price', 'go_price'])
+                ->whereHas('stocks', fn ($query) => $query->where('store_id', $id)->where('quantity', '>', 0))
+                ->orderBy('number')
+                ->with('menu')->get()
                 ->map(fn (Sake $sake) => [
-                    sprintf('%03d', $sake->no), $sake->name, $sake->comment, $sake->flavor,
-                    $sake->glass_price, $sake->go_price,
+                    sprintf('%03d', $sake->number), $sake->name, $sake->menu?->comment, $sake->menu?->flavor,
+                    $sake->menu?->glass_price, $sake->menu?->go_price,
                 ])->all();
         }
 

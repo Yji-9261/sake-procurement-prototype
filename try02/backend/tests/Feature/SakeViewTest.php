@@ -34,81 +34,54 @@ class SakeViewTest extends TestCase
         $this->actingAs((new User)->forceFill(['id' => 42]));
     }
 
-    public function test_product_number_dropdown_on_create_and_edit(): void
+    public function test_numbers_are_automatic_and_names_ignore_width_spaces_and_volume(): void
     {
         $this->seedInventory();
-
-        $this->get('/sakes/create')->assertOk()
-            ->assertViewHas('productsByNo', fn ($products) => $products[1]['price'] === 5500
-                && $products[1]['ml'] === 1800 && $products[9]['ml'] === 720
-                && $products[8]['price'] === 2590 && ! isset($products[11]))
-            ->assertSeeInOrder([
-                '<select name="no"', '>自動</option>', '>001　獺祭 磨き三割九分（1800ml）</option>',
-                '>009　獺祭 磨き三割九分（720ml）</option>', '>999</option>', '</select>', '<fieldset id="arrivalFields">',
-            ], false);
-
-        $this->get('/sakes/1/edit')->assertOk()
-            ->assertSee('<select name="no"', false)
-            ->assertSee('value="1" selected>001　獺祭 磨き三割九分（1800ml）</option>', false)
-            ->assertSee('002　田酒（1800ml）')
-            ->assertDontSee('>自動</option>', false);
-
-        $this->from('/sakes/1/edit')->put('/sakes/1', ['no' => '012'])
-            ->assertSessionHasErrors('name');
-        $this->get('/sakes/1/edit')->assertSee('value="12" selected>012</option>', false);
-    }
-
-    public function test_save_registers_a_product_and_adds_bottles_to_stock(): void
-    {
-        $this->seedInventory();
-        $url = route('sakes.store');
-        $this->get('/sakes/create')->assertOk()->assertSee('action="'.$url.'"', false)
-            ->assertSee('type="submit"', false)->assertSee('保存');
-        $data = [
-            'no' => '', 'name' => '新銘柄', 'ml' => '720', 'region' => '新潟県',
-            'brew' => '酒蔵', 'taste' => '辛口', 'qty' => '2', 'day' => '2026-12-14', 'price' => '1800',
-        ];
-        $this->post($url, $data)->assertSessionHasNoErrors()->assertRedirect(route('sakes.index'));
-        $sake = Sake::where('no', 11)->sole();
-        $this->assertSame(2, $sake->bottles()->whereRelation('store', 'name', 'ストック')->count());
-        $data['no'] = 11;
-        $data['price'] = 1900;
-        $this->post($url, $data)->assertSessionHasNoErrors()->assertRedirect(route('sakes.index'));
-        $this->assertDatabaseCount('sakes', 11);
-        $this->assertSame(4, $sake->bottles()->count());
-        $this->assertSame(1900, $sake->latestBottle->purchase_price);
-        $data['taste'] = '甘口';
-        $this->post($url, $data)->assertSessionHasNoErrors()->assertRedirect(route('sakes.index'));
-        $this->assertDatabaseCount('sakes', 11);
-        $this->assertSame(6, $sake->bottles()->count());
-        $this->assertSame('甘口', $sake->fresh()->flavor);
+        $this->get('/sakes/create')->assertOk()->assertDontSee('name="no"', false);
+        $this->get('/sakes/1/edit')->assertOk()->assertDontSee('name="no"', false)
+            ->assertSee('商品No 001')->assertSee('245円')->assertSee('550円')->assertSee('720ml');
+        $data = ['name' => 'Ａ　ﾊﾞﾙ', 'ml' => 720, 'qty' => 2, 'day' => '2026-12-14',
+            'region' => '東京都', 'brew' => '蔵', 'taste' => '辛口', 'retail_price' => 2500];
+        $this->post('/sakes', $data + ['no' => 999])->assertSessionHasErrors('no');
+        Sake::create(['number' => 999, 'name' => '過去の銘柄'])->delete();
+        $this->post('/sakes', $data)->assertSessionHasNoErrors();
+        $sake = Sake::where('number', 1000)->sole();
+        $this->assertSame(278, $sake->latestBottle->servingPrice(80));
+        $this->assertSame(625, $sake->latestBottle->servingPrice(180));
+        $this->post('/sakes', ['name' => 'A バル', 'ml' => 1800, 'qty' => 1, 'day' => '2026-12-15'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(3, $sake->bottles()->count());
+        $this->assertNull($sake->fresh()->latestBottle->servingPrice(80));
+        $this->assertSame('辛口', $sake->fresh()->menu->flavor);
+        $this->assertDatabaseCount('sake_brands', 11);
     }
 
     public function test_edit_location_stock(): void
     {
         $this->seedInventory();
         $sake = Sake::findOrFail(1);
-        $sake->update(['area_name' => null, 'brewery_name' => null, 'flavor' => null]);
+        $sake->update(['area_name' => null, 'brewery_name' => null]);
+        $sake->menu()->update(['flavor' => null]);
         $url = '/sakes/1/edit';
-        $before = ['本店' => 1, '2号店' => 1, 'ストック' => 2];
+        $before = ['本店' => 2, '2号店' => 1, 'ストック' => 3];
         $this->get($url)->assertOk()->assertDontSee('日本酒仕入れ管理')->assertDontSee('現在庫')
             ->assertSeeInOrder(['stock[本店]', 'stock[2号店]', 'stock[ストック]', 'name="name"'], false)
             ->assertViewHas('stock', fn ($stock) => $stock->all() === $before);
-        $data = ['name' => $sake->name, 'no' => 1, 'ml' => 1800, 'originalStock' => $before,
-            'stock' => ['本店' => 3, '2号店' => 1, 'ストック' => 0]];
+        $data = ['name' => $sake->name, 'originalStock' => $before,
+            'stock' => ['本店' => 5, '2号店' => 1, 'ストック' => 0]];
         $this->put('/sakes/1', $data)->assertSessionHasNoErrors();
-        $this->assertDatabaseCount('bottles', 34);
+        $this->assertDatabaseCount('sake_purchases', 34);
         $this->get($url)->assertViewHas('stock', fn ($stock) => $stock->all() === $data['stock']);
         $this->put('/sakes/1', $data)->assertSessionHasErrors('stock');
         $data['originalStock'] = $data['stock'];
         $data['stock']['2号店'] = 3;
         $this->put('/sakes/1', $data)->assertSessionHasNoErrors();
-        $this->assertDatabaseCount('bottles', 36);
-        $this->assertSame(5500, $sake->bottles()->latest('id')->first()->purchase_price);
+        $this->assertDatabaseCount('sake_purchases', 34);
+        $this->assertSame(5500, $sake->fresh()->latestBottle->retail_price);
         $data['originalStock'] = $data['stock'];
         $data['stock']['本店'] = 0;
         $this->put('/sakes/1', $data)->assertSessionHasNoErrors();
-        $this->assertDatabaseCount('bottles', 36);
+        $this->assertDatabaseCount('sake_purchases', 34);
         $this->get($url)->assertViewHas('stock', fn ($stock) => $stock->all() === $data['stock']);
         $data['stock']['本店'] = -1;
         $this->put('/sakes/1', $data)->assertSessionHasErrors('stock.本店');
@@ -124,13 +97,15 @@ class SakeViewTest extends TestCase
             ->assertSee('name="_token"', false);
 
         $data = [
-            '_method' => 'PUT', 'no' => '001', 'name' => '編集した銘柄', 'ml' => 900,
+            '_method' => 'PUT', 'name' => '編集した銘柄', 'ml' => 900,
             'region' => '山口県', 'brew' => '蔵元', 'taste' => '甘口', 'memo' => '冷酒',
             'glass_price' => 0, 'go_price' => '', 'market_glass_price' => 950, 'my_glass_price' => 800,
         ];
         $this->post($url, $data)->assertSessionHasNoErrors()->assertRedirect(route('sakes.index'));
-        $this->assertDatabaseHas('sakes', [
-            'id' => 1, 'name' => '編集した銘柄', 'capacity' => 900, 'brewery_name' => '蔵元',
+        $this->assertDatabaseHas('sake_brands', [
+            'id' => 1, 'name' => '編集した銘柄', 'brewery_name' => '蔵元',
+        ]);
+        $this->assertDatabaseHas('sake_menus', ['sake_brand_id' => 1,
             'flavor' => '甘口', 'comment' => '冷酒', 'glass_price' => 0, 'go_price' => null,
         ]);
         $this->get('/home')->assertSee('編集した銘柄')->assertSee('商品情報を更新しました。');
@@ -138,18 +113,19 @@ class SakeViewTest extends TestCase
         $data['no'] = '002';
         $this->from('/sakes/1/edit')->post($url, $data)->assertRedirect('/sakes/1/edit')
             ->assertSessionHasErrors('no')->assertSessionHasInput('name', '編集した銘柄');
-        $data['no'] = '012';
-        $this->post($url, $data)->assertSessionHasNoErrors()->assertRedirect(route('sakes.index'));
-        $this->assertDatabaseHas('sakes', ['id' => 1, 'no' => 12]);
-        $this->assertDatabaseHas('sakes', ['id' => 2, 'no' => 2, 'name' => '田酒']);
-        $this->assertDatabaseCount('sakes', 10);
-        $this->assertDatabaseCount('bottles', 34);
+        unset($data['no']);
+        $data['name'] = '田　酒';
+        $this->post($url, $data)->assertSessionHasErrors('name');
+        $this->assertDatabaseHas('sake_brands', ['id' => 1, 'number' => 1]);
+        $this->assertDatabaseHas('sake_brands', ['id' => 2, 'number' => 2, 'name' => '田酒']);
+        $this->assertDatabaseCount('sake_brands', 9);
+        $this->assertDatabaseCount('sake_purchases', 34);
     }
 
     public function test_prefecture_options_and_validation(): void
     {
         $this->seedInventory();
-        $this->assertCount(47, array_unique(Area::ALL_AREA));
+        $this->assertCount(48, array_unique(Area::ALL_AREA));
         $this->get('/sakes/create')->assertOk()->assertSeeInOrder([
             '<select name="region"', '>北海道</option>', '>東京都</option>', '>沖縄県</option>',
         ], false);
@@ -166,16 +142,16 @@ class SakeViewTest extends TestCase
             ->assertSee('method="GET" action="'.route('sakes.index').'"', false)
             ->assertSee('name="number" value="desc"', false);
 
-        foreach (['number', 'name', 'area', 'stock', 'purchaseDate', 'purchasePrice'] as $key) {
+        foreach (['number', 'name', 'area', 'stock', 'purchaseDate', 'retailPrice'] as $key) {
             foreach (['asc' => 'desc', 'desc' => 'asc'] as $direction => $next) {
                 $response = $this->get(route('sakes.index', [$key => $direction]))->assertOk()
                     ->assertSee('name="'.$key.'" value="'.$next.'"', false);
 
                 $values = $response->viewData('products')->map(fn ($sake) => match ($key) {
-                    'number' => $sake->no,
+                    'number' => $sake->number,
                     'area' => array_search($sake->area_name, Area::ALL_AREA, true),
                     'purchaseDate' => $sake->latestBottle?->purchased_on,
-                    'purchasePrice' => $sake->latestBottle?->purchase_price,
+                    'retailPrice' => $sake->latestBottle?->retail_price,
                     default => $sake->$key,
                 });
                 $expected = $direction === 'asc' ? $values->sort() : $values->sortDesc();
@@ -206,11 +182,11 @@ class SakeViewTest extends TestCase
                 $response->assertDontSee('<script', false);
             }
             if ($page === 'index') {
-                $response->assertViewHas('products', fn ($products) => $products->count() === 10
-                    && $products[0]->stock === 4
-                    && $products[0]->latestBottle->purchase_price === 5500
+                $response->assertViewHas('products', fn ($products) => $products->count() === 9
+                    && $products[0]->stock === 6
+                    && $products[0]->latestBottle->retail_price === 5500
                     && $products[7]->stock === 0
-                    && $products[7]->latestBottle->purchase_price === 2590)
+                    && $products[7]->latestBottle->retail_price === 2590)
                     ->assertSee('href="'.route('sakes.edit', ['id' => 1]).'"', false)
                     ->assertSee('href="'.route('sakes.create').'"', false)
                     ->assertSee('href="'.route('sakes.receipt.index', ['mode' => 'camera']).'"', false)

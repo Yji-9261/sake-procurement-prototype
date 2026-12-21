@@ -20,7 +20,7 @@ class MenuTest extends TestCase
         $response = $this->get('/sakes/menu')->assertOk()->assertSee('CSVダウンロード');
         $menus = $response->viewData('menus');
         $this->assertSame(['１号店', '２号店'], array_keys($menus));
-        $this->assertSame(['001', '002', '004', '006', '009'], array_column($menus['１号店'], 0));
+        $this->assertSame(['001', '002', '004', '006'], array_column($menus['１号店'], 0));
         $this->assertSame(['001', '002', '005', '006', '007', '010'], array_column($menus['２号店'], 0));
         $this->assertSame(['001', '獺祭 磨き三割九分', '一覧表示用のサンプル', '華やか、甘口', 850, 1600], $menus['１号店'][0]);
         $response->assertSee('data-move="up"', false)->assertSee('data-move="down"', false);

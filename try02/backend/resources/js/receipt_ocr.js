@@ -74,22 +74,20 @@ function addLine(item = {}) {
     const select = row.querySelector('select');
     const input = key => row.querySelector('[name=' + key + ']');
     for (const key of itemKeys) input(key).value = item[key] ?? '';
-    for (const p of products) select.add(new Option('No.' + p.no + ' ' + p.name + ' ' + p.capacity + 'ml', p.id));
+    for (const p of products) select.add(new Option('No.' + p.no + ' ' + p.name, p.id));
 
     function autoSelect() {
-        const found = products.filter(p => p.name === input('name').value.trim() &&
-            Number(p.capacity) === Number(input('capacity').value));
-        select.value = found.length === 1 ? String(found[0].id) : '';
+        const found = byName.get(sakeKey(input('name').value));
+        select.value = found ? String(found.id) : '';
     }
     select.onchange = () => {
         const product = products.find(p => String(p.id) === select.value);
-        if (product) {
-            input('name').value = product.name;
-            input('capacity').value = product.capacity;
-        }
+        if (product) input('name').value = product.name;
+        autoSelect();
     };
-    input('name').oninput = input('capacity').oninput = autoSelect;
+    input('name').oninput = autoSelect;
     autoSelect();
+    watchPrices(input('capacity'), input('unitPrice'), row.querySelector('.serving-price'));
     row.querySelector('[data-remove]').onclick = () => {
         if (!confirm('削除しますか？')) return;
         row.remove();
@@ -112,7 +110,7 @@ $('#add').onclick = () => addLine();
 lines.addEventListener('input', updateSum);
 $('#csv').onclick = () => {
     const data = draft();
-    const rows = [['購入日', '購入店舗名', '支払い方法', 'インボイス番号', '備考', '合計金額', '銘柄名', '容量(ml)', '本数', '単価', '合計価格']];
+    const rows = [['購入日', '購入店舗名', '支払い方法', 'インボイス番号', '備考', '合計金額', '銘柄名', '容量(ml)', '本数', '税込定価候補', '税込合計価格']];
     for (const item of data.items) rows.push([...headerKeys.map(k => data[k]), ...itemKeys.map(k => item[k])]);
     const quote = value => '"' + value.replace(/^\s*[=+@-]/, "'$&").replaceAll('"', '""') + '"';
     const csv = rows.map(row => row.map(quote).join(',')).join('\r\n');

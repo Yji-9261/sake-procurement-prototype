@@ -33,6 +33,6 @@ class Area extends Model
 
     public function breweries(): HasMany
     {
-        return $this->hasMany(Brewery::class);
+        return $this->hasMany(Brewery::class, 'sw_area_id');
     }
 }

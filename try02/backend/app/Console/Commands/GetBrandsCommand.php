@@ -27,7 +27,7 @@ class GetBrandsCommand extends Command
                 'id' => $brand['id'],
             ], [
                 'name' => $brand['name'],
-                'brewery_id' => $brand['breweryId'],
+                'sw_brewery_id' => $brand['breweryId'],
             ]);
         }
     }

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('sw_breweries', function (Blueprint $table) {
             $table->unsignedBigInteger('id')->primary();
-            $table->foreignId('area_id')->constrained('sw_areas')->cascadeOnDelete();
+            $table->foreignId('sw_area_id')->constrained('sw_areas')->cascadeOnDelete();
             $table->string('name', 64);
             $table->timestamps();
         });

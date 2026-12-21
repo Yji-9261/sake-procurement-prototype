@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#203d34">
+    <title>日本酒図鑑</title>
+    <link rel="stylesheet" href="./sake-cards.css">
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="masthead-bar">
+          <p class="stores">酒ノ地図・異な味な  北千住</p>
+          <span class="user-name">田中さん</span>
+        </div>
+        <h1>日本酒図鑑</h1>
+        <div class="collection">
+          <label for="progress">集めたカード</label>
+          <span><strong>3</strong> / 6種類</span>
+        </div>
+        <progress id="progress" value="3" max="6">6種類中3種類</progress>
+      </div>
+    </header>
+    <main>
+      <section class="gallery" aria-labelledby="gallery-title">
+        <div class="toolbar">
+          <h2 id="gallery-title">カード一覧</h2>
+          <fieldset class="sizes">
+            <legend class="visually-hidden">カードの大きさ</legend>
+            <input class="control-input" type="radio" name="size" id="size-large" checked>
+            <label class="control" for="size-large">大</label>
+            <input class="control-input" type="radio" name="size" id="size-medium">
+            <label class="control" for="size-medium">中</label>
+            <input class="control-input" type="radio" name="size" id="size-small">
+            <label class="control" for="size-small">小</label>
+          </fieldset>
+        </div>
+        <fieldset class="filters">
+          <legend class="visually-hidden">カードの絞り込み</legend>
+          <input class="control-input" type="radio" name="filter" id="filter-all" checked>
+          <label class="control" for="filter-all">全部</label>
+          <input class="control-input" type="radio" name="filter" id="filter-serving">
+          <label class="control" for="filter-serving">今飲める</label>
+          <input class="control-input" type="radio" name="filter" id="filter-map">
+          <label class="control" for="filter-map">酒ノ地図</label>
+          <input class="control-input" type="radio" name="filter" id="filter-inamina">
+          <label class="control" for="filter-inamina">異な味な</label>
+          <input class="control-input" type="radio" name="filter" id="filter-ended">
+          <label class="control" for="filter-ended">販売終了</label>
+          <input class="control-input" type="radio" name="filter" id="filter-tried">
+          <label class="control" for="filter-tried">既飲</label>
+          <input class="control-input" type="radio" name="filter" id="filter-untried">
+          <label class="control" for="filter-untried">未飲</label>
+          <input class="control-input" type="radio" name="filter" id="filter-arrivals">
+          <label class="control" for="filter-arrivals">最近の入荷</label>
+        </fieldset>
+        <div class="cards">
+          <a class="card tried serving map new-stock" href="./sake-card-detail.html#sake-001">
+            <span class="image-frame">
+              <span class="bottle" style="--x: 0%; --y: 0%;" role="img" aria-label="清雲の瓶"></span>
+            </span>
+            <span class="card-text">
+              <span class="number">No. 001</span>
+              <strong class="name">清雲 純米吟醸</strong>
+              <span class="subtitle">新潟県 ・ 辛口</span>
+              <span class="tags"><span class="tag selling">酒ノ地図</span><span class="tag drink-count" aria-label="飲んだ回数 2回">2回</span></span>
+            </span>
+          </a>
+          <a class="card tried serving map inamina" href="./sake-card-detail.html#sake-002">
+            <span class="image-frame">
+              <span class="bottle" style="--x: 50%; --y: 0%;" role="img" aria-label="涼風の瓶"></span>
+            </span>
+            <span class="card-text">
+              <span class="number">No. 002</span>
+              <strong class="name">涼風 純米大吟醸</strong>
+              <span class="subtitle">山形県 ・ 中口</span>
+              <span class="tags"><span class="tag selling">両店</span><span class="tag drink-count" aria-label="飲んだ回数 1回">1回</span></span>
+            </span>
+          </a>
+          <a class="card untried serving inamina new-stock" href="./sake-card-detail.html#sake-003">
+            <span class="image-frame">
+              <span class="bottle" style="--x: 100%; --y: 0%;" role="img" aria-label="秋陽の瓶"></span>
+              <span class="untried-badge">未飲</span>
+            </span>
+            <span class="card-text">
+              <span class="number">No. 003</span>
+              <strong class="name">秋陽 純米</strong>
+              <span class="subtitle">秋田県 ・ 甘口</span>
+              <span class="tags"><span class="tag selling">異な味な</span></span>
+            </span>
+          </a>
+          <a class="card tried ended" href="./sake-card-detail.html#sake-004">
+            <span class="image-frame">
+              <span class="bottle" style="--x: 0%; --y: 100%;" role="img" aria-label="白花の瓶"></span>
+              <span class="ended-badge">販売終了</span>
+            </span>
+            <span class="card-text">
+              <span class="number">No. 004</span>
+              <strong class="name">白花 大吟醸</strong>
+              <span class="subtitle">福井県 ・ 中口</span>
+              <span class="tags"><span class="tag">販売終了</span><span class="tag drink-count" aria-label="飲んだ回数 1回">1回</span></span>
+            </span>
+          </a>
+          <a class="card untried serving map new-stock" href="./sake-card-detail.html#sake-005">
+            <span class="image-frame">
+              <span class="bottle" style="--x: 50%; --y: 100%;" role="img" aria-label="山翠の瓶"></span>
+              <span class="untried-badge">未飲</span>
+            </span>
+            <span class="card-text">
+              <span class="number">No. 005</span>
+              <strong class="name">山翠 純米吟醸</strong>
+              <span class="subtitle">長野県 ・ 辛口</span>
+              <span class="tags"><span class="tag selling">酒ノ地図</span></span>
+            </span>
+          </a>
+          <a class="card untried ended" href="./sake-card-detail.html#sake-006">
+            <span class="image-frame">
+              <span class="bottle" style="--x: 100%; --y: 100%;" role="img" aria-label="藤の香の瓶"></span>
+              <span class="untried-badge">未飲</span>
+              <span class="ended-badge">販売終了</span>
+            </span>
+            <span class="card-text">
+              <span class="number">No. 006</span>
+              <strong class="name">藤の香 純米</strong>
+              <span class="subtitle">広島県 ・ 甘口</span>
+              <span class="tags"><span class="tag">販売終了</span></span>
+            </span>
+          </a>
+        </div>
+        <p class="prototype-note">画面確認用の見本データと瓶写真です。</p>
+      </section>
+    </main>
+  </body>
+</html>

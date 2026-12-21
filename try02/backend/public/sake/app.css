@@ -1573,3 +1573,98 @@ textarea[name="memo"] {
 .menu-table tbody tr:focus-within td {
     background: #edf6ee;
 }
+
+#productDetails {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    margin: 16px 0;
+}
+
+.serving-price {
+    display: block;
+    background: #edf6ee;
+    border-radius: 8px;
+    padding: 10px;
+    color: #12584c;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.qr-page {
+    max-width: 600px;
+    padding: 28px 16px 48px;
+    overflow-wrap: anywhere;
+}
+
+.qr-page a {
+    color: #12594d;
+}
+
+.qr-heading, .qr-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.qr-heading {
+    margin-bottom: 20px;
+}
+
+.qr-heading form {
+    max-width: 55%;
+}
+
+.qr-heading select {
+    max-width: 100%;
+}
+
+.qr-item, .qr-card {
+    border: 1px solid #d7dfda;
+    border-radius: 12px;
+    background: white;
+}
+
+.qr-item {
+    padding: 14px 18px;
+    margin-top: 10px;
+    text-decoration: none;
+}
+
+.qr-item strong {
+    flex: 1;
+    color: #1d3636;
+}
+
+.qr-item small {
+    font-variant-numeric: tabular-nums;
+}
+
+.qr-item span {
+    font-size: 22px;
+}
+
+.qr-item:is(:hover, :focus-visible) {
+    border-color: #116b59;
+    background: #eef5ef;
+}
+
+.qr-card {
+    margin-top: 22px;
+    padding: 26px 14px;
+    text-align: center;
+    border-top: 4px solid #116b59;
+}
+
+.qr-card h1 {
+    margin: 12px 0 18px;
+    font-family: serif;
+}
+
+.qr-card img {
+    display: block;
+    width: min(100%, 380px);
+    height: auto;
+    margin: auto;
+}

@@ -15,22 +15,22 @@ class Brand extends Model
 
     protected $fillable = [
         'id',
-        'brewery_id',
+        'sw_brewery_id',
         'name',
     ];
 
     public function brewery(): BelongsTo
     {
-        return $this->belongsTo(Brewery::class);
+        return $this->belongsTo(Brewery::class, 'sw_brewery_id');
     }
 
     public function flavors(): BelongsToMany
     {
-        return $this->belongsToMany(Flavor::class, 'sw_brand_flavor', 'brand_id', 'flavor_tag_id');
+        return $this->belongsToMany(Flavor::class, 'sw_brand_flavor', 'sw_brand_id', 'sw_flavor_tag_id');
     }
 
-    public function sakes(): HasMany
+    public function menus(): HasMany
     {
-        return $this->hasMany(Sake::class, 'sw_brand_id');
+        return $this->hasMany(SakeMenu::class, 'sw_brand_id');
     }
 }

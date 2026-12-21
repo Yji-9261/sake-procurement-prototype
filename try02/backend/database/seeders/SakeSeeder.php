@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 class SakeSeeder extends Seeder
 {
-    // 表示確認用。商品番号、商品名、県、蔵元、容量、味、グラス価格、仕入単価、経過日数、在庫（ストック・本店・2号店）
+    // 表示確認用。商品番号、商品名、県、蔵元、容量、味、グラス価格、税込定価、経過日数、在庫（ストック・本店・2号店）
     private const SAMPLES = [
         [1, '獺祭 磨き三割九分', '山口県', '獺祭', 1800, '華やか、甘口', 850, 5500, 0, [2, 1, 1]],
         [2, '田酒', '青森県', '西田酒造店', 1800, '米の旨み、まろやか', 650, 3200, 2, [0, 2, 1]],
@@ -28,19 +28,21 @@ class SakeSeeder extends Seeder
         DB::transaction(function () {
             $today = today('Asia/Tokyo');
             $stores = collect(['ストック', '本店', '2号店'])
-                ->map(fn ($name) => Store::firstOrCreate(['name' => $name]));
+                ->map(fn ($name) => Store::firstOrCreate(['name' => $name], ['type' => (int) ($name === 'ストック')]));
 
+            $created = [];
             foreach (self::SAMPLES as [$no, $name, $area, $brewery, $capacity, $flavor, $glass, $price, $days, $counts]) {
-                if (Sake::where('no', $no)->orWhere(fn ($q) => $q->where('name', $name)->where('capacity', $capacity))->exists()) {
+                $key = Sake::nameKey($name);
+                if (! isset($created[$key]) && Sake::withTrashed()->where('number', $no)->orWhere('name_key', $key)->exists()) {
                     continue;
                 }
-
-                $sake = Sake::create([
-                    'no' => $no,
+                $sake = $created[$key] ??= Sake::create([
+                    'number' => $no,
                     'name' => $name,
-                    'capacity' => $capacity,
                     'area_name' => $area,
                     'brewery_name' => $brewery,
+                ]);
+                $sake->menu()->firstOrCreate([], [
                     'flavor' => $flavor,
                     'glass_price' => $glass,
                     'go_price' => $glass * 2 - 100,
@@ -54,24 +56,14 @@ class SakeSeeder extends Seeder
                 $previous = $inStock ? $day->copy()->subDays(14) : $day;
                 // 前回入荷分は消費済み。在庫切れの商品も仕入れ履歴を残す。
                 $sake->bottles()->create([
-                    'store_id' => $stores[1]->id,
-                    'purchase_price' => $inStock ? $price - 100 : $price,
+                    'volume_ml' => $capacity,
+                    'retail_price' => $inStock ? $price - 100 : $price,
                     'purchased_on' => $previous,
-                    'opened_at' => $previous->copy()->addDay(),
-                    'finished_at' => $previous->copy()->addDays(3),
                 ]);
 
                 foreach ($counts as $index => $count) {
-                    // ストア紐つけ
-                    $sake->stores()->attach($stores[$index]->id);
-
-                    for ($i = 0; $i < $count; $i++) {
-                        $sake->bottles()->create([
-                            'store_id' => $stores[$index]->id,
-                            'purchase_price' => $price,
-                            'purchased_on' => $day,
-                            'opened_at' => $index > 0 && $i === 0 && $days > 0 ? $today : null,
-                        ]);
+                    if ($count > 0) {
+                        app(\App\Services\SakeService::class)->addBottles($sake, $count, $capacity, $price, $day->toDateString(), $stores[$index]->id);
                     }
                 }
             }

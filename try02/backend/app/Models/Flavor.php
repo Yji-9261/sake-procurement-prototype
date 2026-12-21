@@ -18,6 +18,6 @@ class Flavor extends Model
 
     public function brands(): BelongsToMany
     {
-        return $this->belongsToMany(Brand::class, 'sw_brand_flavor', 'flavor_tag_id', 'brand_id');
+        return $this->belongsToMany(Brand::class, 'sw_brand_flavor', 'sw_flavor_tag_id', 'sw_brand_id');
     }
 }

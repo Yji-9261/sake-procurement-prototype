@@ -21,7 +21,7 @@
                 'area' => '生産元',
                 'stock' => '在庫',
                 'purchaseDate' => '仕入日',
-                'purchasePrice' => '単価',
+                'retailPrice' => '定価',
             ];
             $active = collect(array_keys($columns))->first(fn ($key) => request()->has($key), 'number');
             $ascending = request()->query($active, 'asc') === 'asc';
@@ -73,17 +73,16 @@
             <div id="products">
                 @forelse ($products as $sake)
                     <a class="row" href="{{ route('sakes.edit', ['id' => $sake->id]) }}">
-                        <span>{{ sprintf('%03d', $sake->no) }}</span>
+                        <span>{{ sprintf('%03d', $sake->number) }}</span>
                         <span>
                             <strong class="productName">{{ $sake->name }}</strong>
-                            <small>{{ $sake->capacity }} ml</small>
                         </span>
                         <span class="origin">{{ $sake->area_name ?? '—' }}<small>{{ $sake->brewery_name }}</small></span>
                         <span class="qtyCell">
                             <b @class(['stock', 'zero' => !$sake->stock])>{{ $sake->stock }} 本</b>
                         </span>
                         <span class="dateCell">{{ $sake->latestBottle?->purchased_on->format('Y-m-d') ?? '—' }}</span>
-                        <span class="right">{{ $sake->latestBottle ? '¥'.number_format($sake->latestBottle->purchase_price) : '—' }}</span>
+                        <span class="right">{{ $sake->latestBottle?->retail_price !== null ? '¥'.number_format($sake->latestBottle->retail_price) : '—' }}</span>
                         <span class="arrow" aria-hidden="true">›</span>
                     </a>
                 @empty

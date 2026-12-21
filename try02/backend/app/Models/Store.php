@@ -11,16 +11,16 @@ class Store extends Model
     public const STOCK_LABELS = ['本店' => '１号店', '2号店' => '２号店', 'ストック' => 'ストック'];
 
     protected $fillable = [
-        'name',
+        'name', 'type',
     ];
 
-    public function bottles(): HasMany
+    public function stocks(): HasMany
     {
-        return $this->hasMany(Bottle::class);
+        return $this->hasMany(SakeStore::class);
     }
 
     public function sakes(): BelongsToMany
     {
-        return $this->BelongsToMany(Sake::class);
+        return $this->belongsToMany(Sake::class, 'sake_stores', 'store_id', 'sake_brand_id')->withPivot('quantity');
     }
 }

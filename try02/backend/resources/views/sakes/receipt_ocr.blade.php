@@ -34,12 +34,12 @@
                         <label>インボイス番号<input name="invoiceNumber" maxlength="255"></label>
                         <label class="wide">備考<input name="notes" maxlength="5000"></label>
                     </div>
-                    <p class="muted">金額はレシートに記載されたとおりに入力してください。</p>
+                    <p class="muted">金額は税込です。単価を1本の定価候補として表示します。確認・修正し、不明なら空欄にしてください。</p>
                     <div id="lines"></div>
                     <button type="button" id="add">＋ 明細追加</button>
                     <div class="ocr-grid ocr-totals">
                         <label>明細合計<output id="sum"></output></label>
-                        <label>レシート合計（円）<input name="totalAmount" type="number" min="0" required></label>
+                        <label>レシート合計（円）<input name="totalAmount" type="number" min="0"></label>
                     </div>
                     <p class="muted">銘柄・容量・金額をご確認ください。確定するとストックに追加されます。</p>
                     <div class="actions">
@@ -55,11 +55,12 @@
                 <label>銘柄：<input name="name" required maxlength="255"></label>
                 <label>容量：<input name="capacity" required type="number" min="1" max="99999999">ml</label>
                 <label>本数：<input name="quantity" required type="number" min="1" max="999">本</label>
-                <label>単価：<input name="unitPrice" required type="number" min="0" max="99999999">円</label>
-                <label>合計価格：<input name="lineTotal" required type="number" min="0">円</label>
+                <label>定価候補：<input name="unitPrice" type="number" min="0" max="99999999">円</label>
+                <label>合計価格：<input name="lineTotal" type="number" min="0">円</label>
+                <output class="serving-price"></output>
                 <label>商品選択：
                     <select name="sakeId">
-                        <option value="">新規商品</option>
+                        <option value="">銘柄から自動判定</option>
                     </select>
                 </label>
                 <button type="button" data-remove>削除</button>
@@ -82,6 +83,7 @@
     </main>
     <script type="module">
         const products = {{ Js::from($products) }};
+        {!! file_get_contents(resource_path('js/sake-pricing.js')) !!}
         {!! file_get_contents(resource_path('js/receipt_ocr.js')) !!}
     </script>
 @endsection

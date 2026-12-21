@@ -32,11 +32,15 @@
                     </label>
 
                     <label class="wide">
-                        仕入単価（円／本）
-                        <input name="price" value="{{ old('price') }}" type="number" min="0" max="99999999" required>
+                        容量（ml）
+                        <input name="ml" value="{{ old('ml') }}" type="number" min="1" max="99999999" required>
                     </label>
+                    <label class="wide">
+                        1本の税込定価（円・不明なら空欄）
+                        <input name="retail_price" value="{{ old('retail_price') }}" type="number" min="0" max="99999999">
+                    </label>
+                    <output class="wide serving-price"></output>
                 </div>
-
                 @include('sakes.fields')
             </fieldset>
             <div class="actions editActions">
@@ -44,28 +48,21 @@
             </div>
         </form>
     </main>
-    <script>
-        (() => {
-            const products = {{ Js::from($productsByNo) }};
-            const today = {{ Js::from($today) }};
-            const form = document.getElementById('productForm');
-            const number = form.elements.namedItem('no');
-
-            function fillProduct() {
-                const product = products[number.value];
-                const values = product ? { ...product, qty: 1, day: today } : {};
-                for (const field of form.querySelectorAll('#arrivalFields [name]')) {
-                    field.value = values[field.name] ?? '';
-                }
-                form.elements.namedItem('name').readOnly = Boolean(product);
-                form.elements.namedItem('ml').readOnly = Boolean(product);
-            }
-
-            number.addEventListener('change', fillProduct);
-            if (products[number.value]) {
-                form.elements.namedItem('name').readOnly = true;
-                form.elements.namedItem('ml').readOnly = true;
-            }
-        })();
+    <script type="module">
+        const products = {{ Js::from($products) }};
+        {!! file_get_contents(resource_path('js/sake-pricing.js')) !!}
+        const fields = document.getElementById('productForm').elements;
+        const details = document.getElementById('productDetails');
+        const hint = document.getElementById('number-hint');
+        const initial = hint.textContent;
+        function matchProduct() {
+            const product = byName.get(sakeKey(fields.namedItem('name').value));
+            details.disabled = details.hidden = Boolean(product);
+            fields.sakeId.value = product?.id ?? '';
+            hint.textContent = product ? 'No.' + product.number + ' ' + product.name + ' に追加します。' : initial;
+        }
+        fields.namedItem('name').addEventListener('input', matchProduct);
+        matchProduct();
+        watchPrices(fields.ml, fields.retail_price, document.querySelector('.serving-price'));
     </script>
 @endsection

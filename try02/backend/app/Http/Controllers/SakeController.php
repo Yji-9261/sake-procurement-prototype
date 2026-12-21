@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SakeCreateUpdateRequest;
 use App\Http\Requests\SakeIndexRequest;
+use App\Models\Bottle;
 use App\Models\Sake;
 use App\Models\Store;
 use App\Services\SakeService;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class SakeController extends Controller
 {
@@ -27,9 +28,9 @@ class SakeController extends Controller
         $data = $request->validated();
 
         $query = Sake::query()
-            ->with('latestBottle')
+            ->withStock($data['location'] ?? null)->with('latestBottle')
             ->when($data['number'] ?? null, function ($q, $sort): void {
-                $q->orderBy('no', $sort);
+                $q->orderBy('number', $sort);
             })
             ->when($data['name'] ?? null, function ($q, $sort): void {
                 $q->orderBy('name', $sort);
@@ -44,18 +45,14 @@ class SakeController extends Controller
                 $q->withMax('bottles', 'purchased_on')
                     ->orderBy('bottles_max_purchased_on', $sort);
             })
-            ->when($data['purchasePrice'] ?? null, function ($q, $sort): void {
-                // withAggregate..親テーブルにリレーション先のカラムを追加する処理
-                // ここでは最新の仕入れ値の大小でソートするために、最新の仕入れ値を取得するリレーションを追加している
-                $q->withAggregate('latestBottle as latestPrice', 'purchase_price')
-                    ->orderBy('latestPrice', $sort);
+            ->when($data['retailPrice'] ?? null, function ($q, $sort): void {
+                $q->orderBy(Bottle::select('retail_price')
+                    ->whereColumn('sake_brand_id', 'sake_brands.id')->orderByDesc('purchased_on')->orderByDesc('id')->limit(1), $sort);
             })
-            ->orderBy('no', 'asc');
+            ->orderBy('number', 'asc');
 
         return view('sakes.index', [
-            'products' => $query->withCount([
-                'bottles as stock' => fn ($query) => $query->inStockByStore($data['location'] ?? null),
-            ])->get(),
+            'products' => $query->get(),
         ]);
     }
 
@@ -64,60 +61,20 @@ class SakeController extends Controller
      */
     public function create()
     {
-        $sakes = Sake::with('latestBottle')->get();
-
         return view('sakes.create', [
-            'maxNo' => Sake::MAX_NO,
-            'numberLabels' => $this->numberLabels($sakes),
-            'productsByNo' => $sakes->keyBy('no')->map(fn (Sake $sake) => [
-                'name' => $sake->name,
-                'ml' => $sake->capacity,
-                'region' => $sake->area_name,
-                'brew' => $sake->brewery_name,
-                'taste' => $sake->flavor,
-                'memo' => $sake->comment,
-                'glass_price' => $sake->glass_price,
-                'go_price' => $sake->go_price,
-                'market_glass_price' => $sake->market_glass_price,
-                'my_glass_price' => $sake->my_glass_price,
-                'price' => $sake->latestBottle?->purchase_price,
-            ]),
+            'products' => Sake::orderBy('number')->get(['id', 'name', 'number']),
             'today' => today('Asia/Tokyo')->toDateString(),
         ]);
     }
 
-    public function receipt()
-    {
-        return view('sakes.receipt');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(SakeCreateUpdateRequest $request)
     {
         $data = $request->validated();
-        $attributes = $this->sakeService->productAttributes($data);
-
-        DB::transaction(function () use ($data, $attributes) {
-            // Noで自動を選択した場合nullが返ってくる
-            $selectedNumber = $data['no'] ?? null;
-            $sake = Sake::where('no', $selectedNumber)
-                ->lockForUpdate()
-                ->first();
-
-            if ($sake) {
-                $sake->update($attributes);
-            } else {
-                if (! $selectedNumber) {
-                    $selectedNumber = $this->sakeService->getEmptyNumber();
-                }
-                $sake = Sake::create(['no' => $selectedNumber] + $attributes);
-            }
-
-            $this->sakeService->addBottles($sake, $data['qty'], $data['price'], $data['day'],
-                Store::where('name', 'ストック')->firstOrFail()->id);
-        });
+        DB::transaction(function () use ($data) {
+            $stock = Store::where('name', 'ストック')->lockForUpdate()->firstOrFail();
+            $sake = $this->sakeService->resolveSake($data['name'], $this->sakeService->productAttributes($data), $data['sakeId'] ?? null);
+            $this->sakeService->addBottles($sake, $data['qty'], $data['ml'], $data['retail_price'] ?? null, $data['day'], $stock->id);
+        }, 3);
 
         return to_route('sakes.index')->with('status', '入荷を保存しました。');
     }
@@ -136,28 +93,17 @@ class SakeController extends Controller
     public function edit(int $id)
     {
         $sake = Sake::findOrFail($id);
-        $counts = $sake->bottles()->inStock()->selectRaw('store_id, count(*) as qty')
-            ->groupBy('store_id')->pluck('qty', 'store_id');
+        $counts = $sake->stocks()->pluck('quantity', 'store_id');
         $ids = Store::whereIn('name', array_keys(Store::STOCK_LABELS))->pluck('id', 'name');
 
         return view('sakes.edit', [
-            'maxNo' => Sake::MAX_NO,
+            'prices' => $sake->bottles()->orderByDesc('purchased_on')->orderByDesc('id')
+                ->get(['volume_ml', 'retail_price', 'purchased_on'])->unique('volume_ml'),
             'sake' => $sake,
             'stock' => collect(Store::STOCK_LABELS)->map(fn ($label, $name) => $counts->get($ids->get($name), 0)),
-            'numberLabels' => $this->numberLabels(Sake::get(['no', 'name', 'capacity'])),
         ]);
     }
 
-    private function numberLabels(Collection $sakes): array
-    {
-        return $sakes->mapWithKeys(fn (Sake $sake) => [
-            $sake->no => sprintf('%03d　%s（%dml）', $sake->no, $sake->name, $sake->capacity),
-        ])->all();
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(SakeCreateUpdateRequest $request, Sake $sake)
     {
         DB::transaction(function () use ($request, $sake) {
@@ -165,19 +111,14 @@ class SakeController extends Controller
 
             $sake = Sake::lockForUpdate()->findOrFail($sake->id);
 
-            // すでに設定済みの酒 No なら交換
-            $number = $data['no'];
-            $swapSake = Sake::where('no', $number)
-                ->whereKeyNot($sake->id)
-                ->lockForUpdate()
-                ->first();
-
-            // 一旦、No交換用のsakeを割り振られない0を設定する
-            $swapSake?->update(['no' => 0]);
-
-            $originalNo = $sake->no;
-            $sake->update(['no' => $number] + $this->sakeService->productAttributes($data));
-            $swapSake?->update(['no' => $originalNo]);
+            if (Sake::withTrashed()->where('name_key', Sake::nameKey($data['name']))->whereKeyNot($sake->id)->exists()) {
+                throw ValidationException::withMessages(['name' => '同じ銘柄が既に登録されています。']);
+            }
+            $attributes = $this->sakeService->productAttributes($data);
+            $menu = $attributes['menu'];
+            unset($attributes['menu']);
+            $sake->update($attributes);
+            $sake->menu()->updateOrCreate([], $menu);
 
             if (isset($data['stock'])) {
                 $this->sakeService->adjustStock($sake, $data['stock'], $data['originalStock']);

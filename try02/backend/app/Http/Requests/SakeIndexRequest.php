@@ -29,7 +29,7 @@ class SakeIndexRequest extends FormRequest
             'area' => ['sometimes', 'string', 'in:asc,desc'],
             'stock' => ['sometimes', 'string', 'in:asc,desc'],
             'purchaseDate' => ['sometimes', 'string', 'in:asc,desc'],
-            'purchasePrice' => ['sometimes', 'string', 'in:asc,desc'],
+            'retailPrice' => ['sometimes', 'string', 'in:asc,desc'],
         ];
     }
 }

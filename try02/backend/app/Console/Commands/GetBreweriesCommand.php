@@ -27,7 +27,7 @@ class GetBreweriesCommand extends Command
                 'id' => $brewery['id'],
             ], [
                 'name' => $brewery['name'],
-                'area_id' => $brewery['areaId'],
+                'sw_area_id' => $brewery['areaId'],
             ]);
         }
     }

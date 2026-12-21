@@ -21,7 +21,7 @@ class ReceiptOcrController extends Controller
     public function index(): View
     {
         return view('sakes.receipt_ocr', [
-            'products' => Sake::orderBy('no')->get(['id', 'no', 'name', 'capacity']),
+            'products' => Sake::orderBy('number')->get(['id', 'number as no', 'name']),
         ]);
     }
 
