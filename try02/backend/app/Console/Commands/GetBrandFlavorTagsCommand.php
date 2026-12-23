@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Brand;
+use App\Models\SwBrand;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -22,7 +22,7 @@ class GetBrandFlavorTagsCommand extends Command
             ->throw();
 
         foreach ($response->json('flavorTags') as $flavorTag) {
-            $brand = Brand::find($flavorTag['brandId']);
+            $brand = SwBrand::find($flavorTag['brandId']);
             $brand?->flavors()->syncWithoutDetaching($flavorTag['tagIds']);
         }
     }

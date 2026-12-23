@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Brand;
+use App\Models\SwBrand;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -23,7 +23,7 @@ class GetBrandsCommand extends Command
 
         $brands = $response->json('brands');
         foreach ($brands as $brand) {
-            Brand::updateOrCreate([
+            SwBrand::updateOrCreate([
                 'id' => $brand['id'],
             ], [
                 'name' => $brand['name'],

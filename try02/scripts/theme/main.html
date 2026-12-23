@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block scripts %}
+  {% if page and page.file.src_uri == "database/er.md" %}
+    <script>
+      const diagram = document.querySelector("article pre.mermaid");
+      const viewport = document.createElement("div");
+      viewport.style.overflow = "auto";
+      viewport.style.maxHeight = "75vh";
+      viewport.tabIndex = 0;
+      viewport.setAttribute("aria-label", "ER図のスクロール領域");
+      const canvas = document.createElement("div");
+      const zoom = document.createElement("button");
+      zoom.className = "md-button";
+      zoom.textContent = "ER図を拡大";
+      zoom.setAttribute("aria-pressed", "false");
+      zoom.onclick = () => {
+        const expand = zoom.getAttribute("aria-pressed") === "false";
+        canvas.style.width = expand ? "2400px" : "";
+        zoom.textContent = expand ? "全体表示に戻す" : "ER図を拡大";
+        zoom.setAttribute("aria-pressed", String(expand));
+      };
+      diagram.before(zoom, viewport);
+      viewport.append(canvas);
+      canvas.append(diagram);
+    </script>
+    <script src="{{ 'assets/mermaid.min.js' | url }}"></script>
+  {% endif %}
+  {{ super() }}
+{% endblock %}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320">
+<defs>
+ <pattern id="wave" width="54" height="28" patternUnits="userSpaceOnUse"><path d="M0 28a27 27 0 0 1 54 0M6 28a21 21 0 0 1 42 0M12 28a15 15 0 0 1 30 0M18 28a9 9 0 0 1 18 0" fill="none" stroke="#edcb87" opacity=".45"/></pattern>
+ <linearGradient id="glass"><stop stop-color="#092d31"/><stop offset=".25" stop-color="#376854"/><stop offset=".65" stop-color="#113931"/><stop offset="1" stop-color="#062628"/></linearGradient>
+</defs>
+<circle cx="265" cy="132" r="89" fill="#e6b367"/>
+<g stroke="#f8dfa7" fill="none" stroke-width="2"><circle cx="265" cy="132" r="98"/><path d="M85 101h134m-96-11h74m116 28h85m-65 10h45"/></g>
+<path fill="#779586" d="M50 233l139-100 26 22 49-38 70 57 66-36v182H0z"/>
+<path fill="#f4e9ce" d="M147 163l42-30 26 22-26-9-7 9-5-6z"/>
+<path fill="#326257" d="M20 243l175-62 56 25 102-53 47 22v145H0Z"/>
+<path fill="#113939" d="M0 305q104-128 233-75l167-51v141H0"/>
+<path fill="url(#wave)" d="M0 305q104-128 233-75l167-51v141H0"/>
+<ellipse cx="256" cy="288" rx="121" ry="13" fill="#062f2d" opacity=".75"/>
+<g transform="translate(205 20)">
+<path fill="url(#glass)" stroke="#c5b781" stroke-width="2" d="M29 9h38l3 76q0 14 17 27 9 9 9 30v110q0 16-48 16T0 252V142q0-21 9-30 17-13 17-27Z"/>
+<rect x="26" y="2" width="44" height="20" rx="5" fill="#d4ae66"/><path stroke="#f8e6b9" stroke-width="3" d="M26 16h44M36 26l-2 57q0 13-15 30" fill="none"/>
+<path d="M1 139q47 7 94 0v98q-47 9-94 0Z" fill="#fbf1d6"/>
+<circle fill="#dc7455" cx="53" cy="177" r="19"/><path d="M1 225l32-32 17 16 16-12 29 19v21q-47 9-94 0Z" fill="#648173"/>
+<path fill="#174a43" d="M1 212l39 11 27-14 28 15v13q-47 9-94 0Z"/>
+<path stroke="#c29b57" d="M11 159v32m5-32v20m65 7v22" stroke-width="3"/></g>
+<path fill="#faf2dc" d="M284 233h88l-14 48q-31 16-60 0Z"/><ellipse cx="328" cy="233" rx="44" ry="11" fill="#f8ebc4" stroke="#d2a563" stroke-width="3"/><ellipse cx="328" cy="234" rx="26" ry="6" stroke="#385977" stroke-width="4" fill="none"/><path d="M291 256q37 13 74 0" stroke="#385977" stroke-width="4" fill="none"/>
+</svg>

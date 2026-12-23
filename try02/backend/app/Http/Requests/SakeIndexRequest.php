@@ -23,6 +23,7 @@ class SakeIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'q' => ['nullable', 'string', 'max:255'],
             'location' => ['sometimes', 'integer'],
             'number' => ['sometimes', 'string', 'in:asc,desc'],
             'name' => ['sometimes', 'string', 'in:asc,desc'],

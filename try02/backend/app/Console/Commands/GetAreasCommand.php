@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Area;
+use App\Models\SwArea;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -22,11 +22,11 @@ class GetAreasCommand extends Command
             ->get('https://muro.sakenowa.com/sakenowa-data/api/areas');
 
         // さけのわでエリア未定義の蔵元は sw_area_id が 0。
-        Area::updateOrCreate(['id' => 0], ['name' => 'その他']);
+        SwArea::updateOrCreate(['id' => 0], ['name' => 'その他']);
 
         $areas = $response->json('areas');
         foreach ($areas as $area) {
-            Area::updateOrCreate([
+            SwArea::updateOrCreate([
                 'id' => $area['id'],
             ], [
                 'name' => $area['name'],

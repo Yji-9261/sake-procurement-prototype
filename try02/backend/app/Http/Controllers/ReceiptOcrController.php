@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ReceiptOcrRequest;
 use App\Http\Requests\ReceiptStoreRequest;
-use App\Models\Sake;
+use App\Models\SakeBrand;
 use App\Services\ReceiptOcrService;
 use App\Services\SakeService;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +21,7 @@ class ReceiptOcrController extends Controller
     public function index(): View
     {
         return view('sakes.receipt_ocr', [
-            'products' => Sake::orderBy('number')->get(['id', 'number as no', 'name']),
+            'products' => SakeBrand::orderBy('number')->get(['id', 'number as no', 'name']),
         ]);
     }
 

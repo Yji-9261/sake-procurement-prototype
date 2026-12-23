@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export UV_CACHE_DIR="$PWD/.local/uv-cache"
+venv=.local/docs-venv
+assets=.local/docs-assets
+if [ ! -x "$venv/bin/mkdocs" ] || [ requirements-docs.txt -nt "$venv/installed" ]; then
+    if [ ! -x "$venv/bin/python" ]; then
+        uv venv "$venv" --python python3
+    fi
+    uv pip install --python "$venv/bin/python" -r requirements-docs.txt
+    touch "$venv/installed"
+fi
+if [ ! -s "$assets/mermaid.min.js" ] || [ ! -s "$assets/mermaid.LICENSE" ]; then
+    mkdir -p "$assets"
+    (
+        cd "$assets"
+        npm pack --ignore-scripts --silent mermaid@11.12.2
+        tar -xzf mermaid-11.12.2.tgz --strip-components=2 package/dist/mermaid.min.js
+        tar -xOf mermaid-11.12.2.tgz package/LICENSE > mermaid.LICENSE
+    )
+fi
+if [ "$#" -eq 0 ]; then set -- serve --dev-addr 127.0.0.1:8100; fi
+exec "$venv/bin/mkdocs" "$@"

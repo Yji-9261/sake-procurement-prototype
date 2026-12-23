@@ -41,3 +41,6 @@ _ide_helper.php
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Local assistant configuration
+/CLAUDE.md

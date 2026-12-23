@@ -3,13 +3,13 @@
 @section('title', '新規登録')
 
 @section('content')
-    <main id="editor">
-        <nav>
+    <main id="editor" class="max-w-3xl">
+        <nav class="mb-5 flex items-center justify-between gap-3 wrap-anywhere">
             <h1 id="editorTitle">新規登録</h1>
             <a class="back" id="returnList" href="{{ route('sakes.index') }}">一覧に戻る</a>
         </nav>
 
-        <form id="productForm" method="POST" action="{{ route('sakes.store') }}">
+        <form id="productForm" class="panel mt-4 space-y-5" method="POST" action="{{ route('sakes.store') }}">
             @csrf
             @if ($errors->any())
                 <ul role="alert">
@@ -19,8 +19,8 @@
                 </ul>
             @endif
             @include('sakes.product-number')
-            <fieldset id="arrivalFields">
-                <div class="grid" id="arrival">
+            <fieldset id="arrivalFields" class="space-y-5">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" id="arrival">
                     <label>
                         入荷本数
                         <input name="qty" value="{{ old('qty', 1) }}" type="number" min="1" required>
@@ -31,19 +31,19 @@
                         <input name="day" value="{{ old('day', $today) }}" type="date" required>
                     </label>
 
-                    <label class="wide">
+                    <label class="col-span-full">
                         容量（ml）
                         <input name="ml" value="{{ old('ml') }}" type="number" min="1" max="99999999" required>
                     </label>
-                    <label class="wide">
+                    <label class="col-span-full">
                         1本の税込定価（円・不明なら空欄）
                         <input name="retail_price" value="{{ old('retail_price') }}" type="number" min="0" max="99999999">
                     </label>
-                    <output class="wide serving-price"></output>
+                    <output class="col-span-full serving-price"></output>
                 </div>
                 @include('sakes.fields')
             </fieldset>
-            <div class="actions editActions">
+            <div class="actions border-t border-line pt-4 max-sm:gap-1 max-sm:[&>*]:px-2">
                 <button type="submit" class="primary">保存</button>
             </div>
         </form>
