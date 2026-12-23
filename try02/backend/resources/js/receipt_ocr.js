@@ -7,8 +7,10 @@ const form = $('#draft');
 const lines = $('#lines');
 const details = $('#details');
 const headerKeys = ['purchaseDate', 'storeName', 'paymentMethod', 'invoiceNumber', 'notes', 'totalAmount'];
-const itemKeys = ['name', 'capacity', 'quantity', 'unitPrice', 'lineTotal'];
-let receiptId, image, controller;
+const estimates = ['region', 'brew', 'taste', 'memo', 'market_glass_price', 'my_glass_price'];
+const itemKeys = ['name', 'capacity', 'quantity', 'unitPrice', 'lineTotal', ...estimates];
+let receiptId = form.dataset.draftId;
+let image, controller;
 
 function showError(message = '') {
     const alert = $('#ocr-error');
@@ -64,6 +66,7 @@ async function readReceipt(response) {
 }
 
 function updateSum() {
+    $('#save').disabled = !lines.childElementCount;
     $('#sum').value = [...lines.querySelectorAll('[name=lineTotal]')]
         .reduce((sum, input) => sum + Number(input.value), 0).toLocaleString('ja-JP') + ' 円';
 }
@@ -71,7 +74,7 @@ function updateSum() {
 function addLine(item = {}) {
     const fragment = $('#line-template').content.cloneNode(true);
     const row = fragment.querySelector('.item');
-    const select = row.querySelector('select');
+    const select = row.querySelector('[name=sakeId]');
     const input = key => row.querySelector('[name=' + key + ']');
     for (const key of itemKeys) input(key).value = item[key] ?? '';
     for (const p of products) select.add(new Option('No.' + p.no + ' ' + p.name, p.id));
@@ -79,8 +82,17 @@ function addLine(item = {}) {
     function autoSelect() {
         const found = byName.get(sakeKey(input('name').value));
         select.value = found ? String(found.id) : '';
+        row.querySelector('[data-estimates]').hidden = !!found;
+        row.querySelector('[data-existing]').hidden = !found;
+        for (const key of estimates) input(key).disabled = !!found;
     }
     select.onchange = () => {
+        if (select.value === '') {
+            for (const key of itemKeys) input(key).value = '';
+            input('capacity').dispatchEvent(new Event('input', { bubbles: true }));
+            autoSelect();
+            return;
+        }
         const product = products.find(p => String(p.id) === select.value);
         if (product) input('name').value = product.name;
         autoSelect();
@@ -95,31 +107,22 @@ function addLine(item = {}) {
     };
     lines.append(fragment);
     updateSum();
+    return row;
 }
 
 function draft() {
     const data = { id: receiptId };
     for (const key of headerKeys) data[key] = form.elements[key].value;
     data.items = [...lines.querySelectorAll('.item')].map(row => {
-        return Object.fromEntries([...itemKeys, 'sakeId'].map(key => [key, row.querySelector('[name=' + key + ']').value]));
+        return Object.fromEntries([...itemKeys, 'sakeId'].map(key => [key, row.querySelector('[name=' + key + ']:enabled')?.value ?? '']));
     });
     return data;
 }
 
-$('#add').onclick = () => addLine();
+addLine();
+const initialDraft = JSON.stringify(draft());
+$('#add').onclick = () => addLine().querySelector('[name=name]').focus();
 lines.addEventListener('input', updateSum);
-$('#csv').onclick = () => {
-    const data = draft();
-    const rows = [['購入日', '購入店舗名', '支払い方法', 'インボイス番号', '備考', '合計金額', '銘柄名', '容量(ml)', '本数', '税込定価候補', '税込合計価格']];
-    for (const item of data.items) rows.push([...headerKeys.map(k => data[k]), ...itemKeys.map(k => item[k])]);
-    const quote = value => '"' + value.replace(/^\s*[=+@-]/, "'$&").replaceAll('"', '""') + '"';
-    const csv = rows.map(row => row.map(quote).join(',')).join('\r\n');
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
-    link.download = 'receipt.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-};
 
 function encodeJpeg(source, width, height) {
     const scale = Math.min(1, 1600 / Math.max(width, height), 1200 / Math.min(width, height));
@@ -146,8 +149,7 @@ async function analyze(file, prepared = false, started = performance.now()) {
     if (!file || file.type !== 'image/jpeg' || file.size > 5 * 1024 ** 2) {
         return showError('5MB以下のJPEG画像を使用してください。');
     }
-    if (receiptId && !confirm('編集中の明細を破棄して新しい画像を解析しますか？')) return;
-    receiptId = null;
+    if (JSON.stringify(draft()) !== initialDraft && !confirm('解析に成功すると現在の仕入れリストが置き換わります。続けますか？')) return;
     showError();
     image = file;
     const preview = $('#preview');
@@ -155,9 +157,6 @@ async function analyze(file, prepared = false, started = performance.now()) {
     preview.src = URL.createObjectURL(file);
     preview.hidden = false;
     $('#hint').hidden = true;
-    details.hidden = details.disabled = true;
-    $('#empty').hidden = false;
-    lines.replaceChildren();
     $('#retry').hidden = true;
     $('#ocr-time').hidden = true;
     controller = new AbortController();
@@ -172,12 +171,11 @@ async function analyze(file, prepared = false, started = performance.now()) {
         const body = new FormData();
         body.append('image', image, 'receipt.jpg');
         const result = await readReceipt(await post(root.dataset.analyze, body, controller.signal));
+        if (!result.data.items?.length) throw Error('商品が見つかりません。撮り直してください。');
+        lines.replaceChildren();
         for (const key of headerKeys) form.elements[key].value = result.data[key] ?? '';
         for (const item of result.data.items) addLine(item);
-        if (!lines.children.length) throw Error('商品が見つかりません。撮り直してください。');
         receiptId = result.id;
-        $('#empty').hidden = true;
-        details.hidden = details.disabled = false;
         const elapsed = Math.round(performance.now() - started);
         $('#ocr-time').textContent = '処理時間 ' + (elapsed / 1000).toFixed(1) + ' 秒';
         $('#ocr-time').hidden = false;

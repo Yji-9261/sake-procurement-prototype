@@ -1,4 +1,4 @@
-<p class="muted" id="number-hint" role="status">
+<p class="font-semibold text-jade" id="number-hint" role="status">
     @isset($sake)
         商品No {{ sprintf('%03d', $sake->number) }}
     @else

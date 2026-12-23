@@ -4,6 +4,8 @@ use App\Models\User;
 
 return [
 
+    'local_inventory_login' => env('LOCAL_INVENTORY_LOGIN', false),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults

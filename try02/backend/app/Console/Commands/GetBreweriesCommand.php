@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Brewery;
+use App\Models\SwBrewery;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -23,7 +23,7 @@ class GetBreweriesCommand extends Command
 
         $breweries = $response->json('breweries');
         foreach ($breweries as $brewery) {
-            Brewery::updateOrCreate([
+            SwBrewery::updateOrCreate([
                 'id' => $brewery['id'],
             ], [
                 'name' => $brewery['name'],

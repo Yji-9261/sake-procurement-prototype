@@ -1,9 +1,69 @@
-@import 'tailwindcss';
-
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@import "tailwindcss" source(none);
+@source "../views/sakes";
+@source "../views/login";
+@source "../js";
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/tailwind.blade.php";
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-ink: #1d3636;
+    --color-pine: #123d3b;
+    --color-jade: #116b59;
+    --color-paper: #f7f7f2;
+    --color-line: #d7dfda;
+    --color-subtle: #49645f;
+}
+
+@layer base {
+    html { @apply scroll-pt-16 md:scroll-pt-20; }
+    body { @apply bg-paper font-sans text-[15px] text-ink; }
+    main { @apply mx-auto max-w-[1040px] px-4 py-6 sm:px-6; }
+    h1 { @apply text-xl font-bold tracking-wide sm:text-2xl; }
+    h2 { @apply text-lg font-bold; }
+    a { @apply font-semibold text-jade; }
+    :focus-visible { @apply outline-2 outline-offset-2 outline-jade; }
+    label { @apply block min-w-0 text-sm font-semibold; }
+    input:not([type=radio]), select, textarea {
+        @apply block w-full min-w-0 rounded-lg border border-line bg-white px-3 py-2.5 text-base font-normal text-ink aria-invalid:border-red-700;
+    }
+    label :is(input,select,textarea) { @apply mt-1; }
+    button { @apply cursor-pointer rounded-lg border border-line bg-white px-3 py-2.5 font-semibold hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50; }
+    dialog {
+        @apply fixed inset-0 m-auto max-h-[90dvh] w-[min(92vw,26rem)] overflow-auto rounded-2xl bg-white p-5 text-ink shadow-xl backdrop:bg-black/45;
+    }
+    [role=alert] { @apply my-3 rounded-lg bg-red-50 p-3 text-sm text-red-800; }
+}
+
+@layer components {
+    .primary { @apply rounded-lg border-transparent bg-jade px-4 py-2.5 font-semibold text-white hover:bg-emerald-900; }
+    .actions { @apply mt-4 flex flex-wrap items-center justify-end gap-2; }
+    .panel { @apply rounded-2xl border border-line bg-white p-4 sm:p-6; }
+    .muted { @apply text-sm leading-relaxed text-subtle; }
+    .back { @apply shrink-0 rounded-lg border border-line bg-white px-3 py-2.5 text-sm hover:bg-emerald-50; }
+    .serving-price { @apply block rounded-lg bg-emerald-50 p-3 text-sm leading-relaxed text-jade; }
+    #inventory-menu > a, #inventory-menu button, #inventory-menu summary {
+        @apply block w-full rounded-lg border-0 bg-transparent p-3 text-left font-semibold text-inherit hover:bg-emerald-50 md:w-auto md:hover:bg-white/15;
+    }
+    .inventory-row {
+        @apply grid grid-cols-[2rem_minmax(0,1fr)_2.6rem_4.5rem_3.6rem] items-center gap-1 px-1.5 text-xs tabular-nums
+            sm:grid-cols-[3rem_minmax(0,1fr)_4rem_6rem_5rem] sm:gap-3 sm:px-4 sm:text-sm
+            md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,0.7fr)_4rem_6rem_5rem_1rem];
+    }
+    .item label { @apply grid grid-cols-[5em_minmax(0,1fr)_1.5em] items-center gap-1.5; }
+    .item :is(input, select, textarea) { @apply m-0; }
+    .item :is(input:not([type=number]), select, textarea) { @apply col-start-2 -col-end-1; }
+    .menu-table :is(th, td) { @apply border-b border-line px-1.5 py-2 align-top; }
+    .menu-table input { @apply min-h-11 min-w-23 p-2; }
+    .menu-table :is([name=flavor], [name=food_pairing]) { @apply min-w-36; }
+    .menu-table [name=number] { @apply min-w-16; }
+    .menu-table :is([name=name], [name=comment]) { @apply min-w-48; }
+    .menu-table :is([type=number], [name=glass_price]) { @apply text-right; }
+    .menu-table [name=glass_price] { @apply min-w-30; }
+    .menu-options { @apply mt-1 max-h-56 overflow-y-auto; }
+    .menu-options button { @apply block w-full rounded border-0 text-left font-normal wrap-anywhere aria-selected:bg-jade aria-selected:text-white; }
+    .menu-options strong { @apply block text-sm; }
+    .drag-over { @apply bg-emerald-100 outline-2 outline-jade; }
+}
+
+@supports not selector(:popover-open) {
+    .menu-toggle:not(:focus) + #inventory-menu[popover]:not(:focus-within) { @apply hidden; }
 }

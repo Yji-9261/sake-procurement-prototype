@@ -11,3 +11,7 @@ node_modules/
 # Logs and OS files
 *.log
 .DS_Store
+
+# Local procurement source documents
+/specs/仕入れリスト.xlsx
+/specs/仕入れ管理ツール_仕様書.pdf

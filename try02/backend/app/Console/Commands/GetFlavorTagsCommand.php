@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Flavor;
+use App\Models\SwFlavorTag;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -23,7 +23,7 @@ class GetFlavorTagsCommand extends Command
 
         $flavorTags = $response->json('tags');
         foreach ($flavorTags as $flavorTag) {
-            Flavor::updateOrCreate([
+            SwFlavorTag::updateOrCreate([
                 'id' => $flavorTag['id'],
             ], [
                 'tag' => $flavorTag['tag'],

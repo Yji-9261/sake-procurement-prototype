@@ -1,0 +1,76 @@
+site_name: 酒帳 ｜ システム仕様書
+site_description: 仕入れ管理と日本酒図鑑の仕様・設計・変更履歴
+site_dir: .local/docs-site
+strict: true
+theme:
+  name: material
+  custom_dir: scripts/theme
+  language: ja
+  font: false
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: teal
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: ダークモード
+    - scheme: slate
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: ライトモード
+plugins:
+  - search:
+      lang: [ja, en]
+hooks:
+  - scripts/docs_hook.py
+watch:
+  - CHANGELOG.md
+markdown_extensions:
+  - tables
+  - admonition
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - 仕様書の入口: index.md
+  - 仕入れ管理:
+      - 全体仕様: procurement/overview.md
+      - 在庫一覧: procurement/inventory.md
+      - 入荷処理: procurement/arrival.md
+      - レシート解析: procurement/receipt-ocr.md
+      - 日本酒編集: procurement/sake-edit.md
+      - ラベル登録: procurement/label.md
+      - メニュー作成: procurement/menu.md
+      - 仕入れ履歴とQR表示: procurement/qr.md
+  - 日本酒図鑑:
+      - アプリの範囲: cards/overview.md
+      - カードと図鑑: cards/collection.md
+      - 飲酒履歴: cards/history.md
+      - 認証: cards/authentication.md
+  - データベース:
+      - ER図と制約: database/er.md
+      - テーブル一覧: database/tables.md
+  - API:
+      - 入荷とレシート: api/receipt.md
+      - 日本酒図鑑: api/cards.md
+  - 設計判断:
+      - 共通在庫: decisions/001-stock.md
+      - 店舗メニュー: decisions/002-menu.md
+      - 銘柄とQR: decisions/003-brand.md
+  - 過去の資料:
+      - 仕入れ管理の初期要望: archive/initial-request.md
+      - 2026年12月13日 仕入れ管理: archive/2026-12-13-inventory.md
+      - 2026年12月20日 日本酒図鑑: archive/2026-12-20-cards.md
+      - 2026年12月21日 図鑑の確認事項: archive/2026-12-21-questions.md
+      - 2026年12月21日 変更仕様: archive/2026-12-21-changes.md
+  - 変更履歴: changelog.md
+  - 更新と履歴の確認: maintenance.md
